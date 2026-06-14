@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pass It Smart — Free Trial</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0A0F1E;
+    --navy2: #111827;
+    --electric: #3B82F6;
+    --bright: #60A5FA;
+    --gold: #F59E0B;
+    --green: #10B981;
+    --red: #EF4444;
+    --paper: #F8FAFC;
+    --muted: #94A3B8;
+    --border: rgba(255,255,255,0.08);
+    --card: rgba(255,255,255,0.04);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--paper);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.2rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(10,15,30,0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--paper);
+    text-decoration: none;
+  }
+
+  .nav-logo span { color: var(--electric); }
+
+  .nav-back {
+    color: var(--muted);
+    font-size: 0.88rem;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: color 0.2s;
+  }
+
+  .nav-back:hover { color: var(--paper); }
+
+  /* MAIN CONTAINER */
+  .container {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 6rem 1.5rem 4rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* SCREENS */
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeUp 0.5s ease both; }
+
+  /* SETUP SCREEN */
+  .setup-header { text-align: center; margin-bottom: 2.5rem; }
+  .setup-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(59,130,246,0.12);
+    border: 1px solid rgba(59,130,246,0.25);
+    border-radius: 30px;
+    padding: 0.4rem 1rem;
+    font-size: 0.78rem;
+    color: var(--bright);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+  }
+
+  .setup-header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.75rem;
+  }
+
+  .setup-header p { color: var(--muted); font-size: 1rem; line-height: 1.6; font-weight: 300; }
+
+  .setup-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .field-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--electric);
+    margin-bottom: 0.6rem;
+    font-weight: 500;
+  }
+
+  .field-hint { font-size: 0.82rem; color: var(--muted); margin-bottom: 1rem; font-weight: 300; }
+
+  select, input[type="text"] {
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    color: var(--paper);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    margin-bottom: 1.2rem;
+  }
+
+  select option { background: #111827; }
+  select:focus, input:focus { border-color: var(--electric); }
+
+  .career-cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .career-option {
+    background: rgba(255,255,255,0.03);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .career-option:hover { border-color: var(--electric); background: rgba(59,130,246,0.06); }
+  .career-option.selected { border-color: var(--electric); background: rgba(59,130,246,0.1); }
+
+  .career-option .co-icon { font-size: 1.5rem; flex-shrink: 0; }
+  .career-option .co-name { font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700; }
+  .career-option .co-sub { font-size: 0.78rem; color: var(--muted); margin-top: 0.1rem; }
+
+  .career-option .co-check {
+    margin-left: auto;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .career-option.selected .co-check {
+    background: var(--electric);
+    border-color: var(--electric);
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    font-size: 0.7rem;
+  }
+
+  .start-btn {
+    width: 100%;
+    background: var(--electric);
+    color: white;
+    padding: 1rem;
+    border-radius: 12px;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: all 0.25s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    letter-spacing: 0.02em;
+  }
+
+  .start-btn:hover { background: var(--bright); color: var(--navy); transform: translateY(-2px); box-shadow: 0 12px 30px rgba(59,130,246,0.3); }
+  .start-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* LOADING SCREEN */
+  .loading-screen {
+    text-align: center;
+    padding: 4rem 2rem;
+  }
+
+  .loading-icon {
+    font-size: 3rem;
+    margin-bottom: 1.5rem;
+    animation: spin 2s linear infinite;
+  }
+
+  .loading-screen h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+
+  .loading-screen p { color: var(--muted); font-size: 0.95rem; line-height: 1.6; }
+
+  .loading-dots {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 2rem;
+  }
+
+  .loading-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--electric);
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+
+  .loading-dot:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  /* QUIZ SCREEN */
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+
+  .quiz-info { font-size: 0.82rem; color: var(--muted); }
+  .quiz-info strong { color: var(--paper); font-family: 'Syne', sans-serif; }
+
+  .progress-bar-container {
+    background: rgba(255,255,255,0.06);
+    border-radius: 4px;
+    height: 4px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--electric);
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .question-num {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--electric);
+    margin-bottom: 0.75rem;
+    font-weight: 500;
+  }
+
+  .question-text {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1rem, 2.5vw, 1.2rem);
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+  }
+
+  .answers-grid { display: grid; gap: 0.75rem; }
+
+  .answer-btn {
+    background: rgba(255,255,255,0.03);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    color: var(--paper);
+    line-height: 1.5;
+  }
+
+  .answer-btn:hover:not(:disabled) { border-color: var(--electric); background: rgba(59,130,246,0.06); }
+  .answer-btn:disabled { cursor: default; }
+
+  .answer-btn.correct { border-color: var(--green); background: rgba(16,185,129,0.1); }
+  .answer-btn.wrong { border-color: var(--red); background: rgba(239,68,68,0.08); }
+  .answer-btn.reveal-correct { border-color: var(--green); background: rgba(16,185,129,0.08); }
+
+  .answer-letter {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .answer-btn.correct .answer-letter { background: var(--green); border-color: var(--green); color: white; }
+  .answer-btn.wrong .answer-letter { background: var(--red); border-color: var(--red); color: white; }
+  .answer-btn.reveal-correct .answer-letter { background: var(--green); border-color: var(--green); color: white; }
+
+  /* Explanation box */
+  .explanation-box {
+    background: rgba(59,130,246,0.06);
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 12px;
+    padding: 1.2rem;
+    margin-top: 1rem;
+    display: none;
+  }
+
+  .explanation-box.visible { display: block; animation: fadeUp 0.3s ease both; }
+
+  .exp-label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--electric);
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+  }
+
+  .exp-text { font-size: 0.88rem; color: var(--muted); line-height: 1.65; font-weight: 300; }
+
+  .next-q-btn {
+    width: 100%;
+    background: var(--electric);
+    color: white;
+    padding: 0.9rem;
+    border-radius: 12px;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: none;
+    letter-spacing: 0.02em;
+  }
+
+  .next-q-btn.visible { display: block; animation: fadeUp 0.3s ease both; }
+  .next-q-btn:hover { background: var(--bright); color: var(--navy); }
+
+  /* RESULTS SCREEN */
+  .results-header { text-align: center; margin-bottom: 2.5rem; }
+
+  .score-circle {
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    margin: 0 auto 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 4px solid var(--electric);
+    background: rgba(59,130,246,0.08);
+    position: relative;
+  }
+
+  .score-circle .score-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .score-circle .score-label { font-size: 0.75rem; color: var(--muted); margin-top: 0.25rem; }
+
+  .results-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.75rem;
+  }
+
+  .results-sub { color: var(--muted); font-size: 0.95rem; line-height: 1.6; font-weight: 300; max-width: 480px; margin: 0 auto; }
+
+  /* Review section */
+  .review-section { margin-bottom: 2rem; }
+
+  .review-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    font-weight: 500;
+  }
+
+  .review-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.1rem;
+    margin-bottom: 0.75rem;
+    border-left: 3px solid var(--border);
+  }
+
+  .review-item.correct-item { border-left-color: var(--green); }
+  .review-item.wrong-item { border-left-color: var(--red); }
+
+  .ri-header { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; }
+  .ri-badge { font-size: 0.7rem; font-weight: 600; padding: 0.15rem 0.5rem; border-radius: 6px; }
+  .ri-badge.c { background: rgba(16,185,129,0.15); color: var(--green); }
+  .ri-badge.w { background: rgba(239,68,68,0.12); color: var(--red); }
+  .ri-q { font-size: 0.88rem; font-weight: 500; line-height: 1.4; flex: 1; }
+  .ri-answer { font-size: 0.8rem; color: var(--muted); margin-top: 0.3rem; }
+  .ri-answer strong { color: var(--green); }
+
+  /* PAYWALL */
+  .paywall-card {
+    background: linear-gradient(135deg, rgba(59,130,246,0.12), rgba(16,185,129,0.06));
+    border: 1px solid rgba(59,130,246,0.3);
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    text-align: center;
+    margin-top: 2rem;
+  }
+
+  .paywall-card h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.75rem;
+  }
+
+  .paywall-card p { color: var(--muted); font-size: 0.95rem; line-height: 1.6; margin-bottom: 2rem; font-weight: 300; }
+
+  .paywall-features {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    margin-bottom: 2rem;
+    text-align: left;
+  }
+
+  @media (max-width: 480px) { .paywall-features { grid-template-columns: 1fr; } }
+
+  .pf-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--muted); }
+  .pf-item .check { color: var(--green); flex-shrink: 0; }
+
+  .paywall-pricing {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+
+  .pw-plan {
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    min-width: 140px;
+  }
+
+  .pw-plan:hover { border-color: var(--electric); }
+  .pw-plan.best { border-color: var(--electric); background: rgba(59,130,246,0.1); }
+
+  .pw-plan .pw-name { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 0.4rem; }
+  .pw-plan .pw-price { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800; }
+  .pw-plan .pw-price span { font-size: 0.8rem; font-weight: 400; color: var(--muted); font-family: 'DM Sans', sans-serif; }
+  .pw-plan .pw-save { font-size: 0.72rem; color: var(--green); margin-top: 0.2rem; }
+  .pw-plan.best .pw-name { color: var(--electric); }
+
+  .subscribe-btn {
+    width: 100%;
+    max-width: 320px;
+    background: var(--electric);
+    color: white;
+    padding: 1rem;
+    border-radius: 12px;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: all 0.25s;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .subscribe-btn:hover { background: var(--bright); color: var(--navy); transform: translateY(-2px); box-shadow: 0 12px 30px rgba(59,130,246,0.3); }
+
+  .try-again-btn {
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    font-size: 0.85rem;
+    cursor: pointer;
+    margin-top: 1rem;
+    text-decoration: underline;
+    font-family: 'DM Sans', sans-serif;
+    transition: color 0.2s;
+  }
+
+  .try-again-btn:hover { color: var(--paper); }
+
+  /* ERROR */
+  .error-box {
+    background: rgba(239,68,68,0.08);
+    border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 12px;
+    padding: 1.2rem;
+    color: #FCA5A5;
+    font-size: 0.88rem;
+    text-align: center;
+    margin-top: 1rem;
+    display: none;
+  }
+
+  .error-box.visible { display: block; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes pulse { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Pass It <span>Smart</span></a>
+  <a href="index.html" class="nav-back">← Back to Home</a>
+</nav>
+
+<div class="container">
+
+  <!-- SCREEN 1: SETUP -->
+  <div class="screen active" id="screen-setup">
+    <div class="setup-header">
+      <div class="setup-badge">✦ Free Trial — No Account Needed</div>
+      <h1>Let's Get You Prepped</h1>
+      <p>10 questions. Your state. Your career. See exactly how Pass It Smart works — free.</p>
+    </div>
+
+    <div class="setup-card">
+      <div class="field-label">Your State</div>
+      <div class="field-hint">We generate questions specific to your state's exam</div>
+      <select id="stateSelect">
+        <option value="">Select your state...</option>
+        <option>Alabama</option><option>Alaska</option><option>Arizona</option>
+        <option>Arkansas</option><option>California</option><option>Colorado</option>
+        <option>Connecticut</option><option>Delaware</option><option>District of Columbia</option><option>Florida</option>
+        <option>Georgia</option><option>Hawaii</option><option>Idaho</option>
+        <option>Illinois</option><option>Indiana</option><option>Iowa</option>
+        <option>Kansas</option><option>Kentucky</option><option>Louisiana</option>
+        <option>Maine</option><option>Maryland</option><option>Massachusetts</option>
+        <option>Michigan</option><option>Minnesota</option><option>Mississippi</option>
+        <option>Missouri</option><option>Montana</option><option>Nebraska</option>
+        <option>Nevada</option><option>New Hampshire</option><option>New Jersey</option>
+        <option>New Mexico</option><option>New York</option><option>North Carolina</option>
+        <option>North Dakota</option><option>Ohio</option><option>Oklahoma</option>
+        <option>Oregon</option><option>Pennsylvania</option><option>Rhode Island</option>
+        <option>South Carolina</option><option>South Dakota</option><option>Tennessee</option>
+        <option>Texas</option><option>Utah</option><option>Vermont</option>
+        <option>Virginia</option><option>Washington</option><option>West Virginia</option>
+        <option>Wisconsin</option><option>Wyoming</option>
+      </select>
+
+      <div class="field-label">Your Career Track</div>
+      <div class="field-hint">Pick what you are studying for</div>
+      <div class="career-cards">
+        <div class="career-option" onclick="selectCareer(this, 'Real Estate')" data-career="Real Estate">
+          <div class="co-icon">🏠</div>
+          <div><div class="co-name">Real Estate</div><div class="co-sub">Salesperson & Broker licensing</div></div>
+          <div class="co-check"></div>
+        </div>
+        <div class="career-option" onclick="selectCareer(this, 'Life & Health Insurance')" data-career="Life & Health Insurance">
+          <div class="co-icon">🛡️</div>
+          <div><div class="co-name">Life & Health Insurance</div><div class="co-sub">Life, Health & Accident licensing</div></div>
+          <div class="co-check"></div>
+        </div>
+        <div class="career-option" onclick="selectCareer(this, 'Property & Casualty Insurance')" data-career="Property & Casualty Insurance">
+          <div class="co-icon">🏢</div>
+          <div><div class="co-name">Property & Casualty Insurance</div><div class="co-sub">P&C licensing exam prep</div></div>
+          <div class="co-check"></div>
+        </div>
+        <div class="career-option" onclick="selectCareer(this, 'HVAC')" data-career="HVAC">
+          <div class="co-icon">❄️</div>
+          <div><div class="co-name">HVAC</div><div class="co-sub">EPA 608 & state HVAC licensing</div></div>
+          <div class="co-check"></div>
+        </div>
+        <div class="career-option" onclick="selectCareer(this, 'Electrician')" data-career="Electrician">
+          <div class="co-icon">⚡</div>
+          <div><div class="co-name">Electrician</div><div class="co-sub">Journeyman & Master licensing</div></div>
+          <div class="co-check"></div>
+        </div>
+        <div class="career-option" onclick="selectCareer(this, 'Plumbing')" data-career="Plumbing">
+          <div class="co-icon">🔧</div>
+          <div><div class="co-name">Plumbing</div><div class="co-sub">Journeyman & Master licensing</div></div>
+          <div class="co-check"></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="start-btn" id="startBtn" onclick="startTrial()" disabled>
+      Generate My 10 Free Questions →
+    </button>
+
+    <div class="error-box" id="setupError">
+      Could not generate questions. Please check your connection and try again.
+    </div>
+  </div>
+
+  <!-- SCREEN 2: LOADING -->
+  <div class="screen" id="screen-loading">
+    <div class="loading-screen">
+      <div class="loading-icon">⚡</div>
+      <h2>Generating Your Questions...</h2>
+      <p>Creating 10 <span id="loadingCareer"></span> questions specific to <span id="loadingState"></span></p>
+      <div class="loading-dots">
+        <div class="loading-dot"></div>
+        <div class="loading-dot"></div>
+        <div class="loading-dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: QUIZ -->
+  <div class="screen" id="screen-quiz">
+    <div class="quiz-header">
+      <div class="quiz-info">Question <strong id="qNum">1</strong> of <strong>10</strong></div>
+      <div class="quiz-info">Score: <strong id="scoreDisplay">0/0</strong></div>
+    </div>
+    <div class="progress-bar-container">
+      <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+    </div>
+
+    <div class="question-card" id="questionCard">
+      <div class="question-num" id="questionNum">Question 1</div>
+      <div class="question-text" id="questionText"></div>
+      <div class="answers-grid" id="answersGrid"></div>
+      <div class="explanation-box" id="explanationBox">
+        <div class="exp-label">✦ Why This Is Correct</div>
+        <div class="exp-text" id="explanationText"></div>
+      </div>
+    </div>
+
+    <button class="next-q-btn" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+  </div>
+
+  <!-- SCREEN 4: RESULTS -->
+  <div class="screen" id="screen-results">
+    <div class="results-header">
+      <div class="score-circle">
+        <div class="score-num" id="finalScore"></div>
+        <div class="score-label">out of 10</div>
+      </div>
+      <h1 class="results-title" id="resultsTitle"></h1>
+      <p class="results-sub" id="resultsSub"></p>
+    </div>
+
+    <div class="review-section">
+      <div class="review-label">Question Review</div>
+      <div id="reviewList"></div>
+    </div>
+
+    <div class="paywall-card">
+      <h2 id="paywallHeadline"></h2>
+      <p id="paywallSub"></p>
+      <div class="paywall-features">
+        <div class="pf-item"><span class="check">✓</span> Unlimited practice questions</div>
+        <div class="pf-item"><span class="check">✓</span> Easy, Medium & Hard modes</div>
+        <div class="pf-item"><span class="check">✓</span> Full exam simulation</div>
+        <div class="pf-item"><span class="check">✓</span> Answer explanations every time</div>
+        <div class="pf-item"><span class="check">✓</span> Weak spot tracking & drills</div>
+        <div class="pf-item"><span class="check">✓</span> All 50 states covered</div>
+      </div>
+
+      <div class="paywall-pricing">
+        <div class="pw-plan best">
+          <div class="pw-name">Monthly</div>
+          <div class="pw-price">$35<span>/mo</span></div>
+          <div class="pw-save">Most popular</div>
+        </div>
+        <div class="pw-plan">
+          <div class="pw-name">Annual</div>
+          <div class="pw-price">$249<span>/yr</span></div>
+          <div class="pw-save">Save $171</div>
+        </div>
+      </div>
+
+      <a href="signup.html" class="subscribe-btn">Get Full Access Now →</a>
+      <br>
+      <button class="try-again-btn" onclick="resetTrial()">Try another career track</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// CONFIGURATION — Replace with your actual keys when deploying
+// ============================================================
+const ANTHROPIC_FUNCTION_URL = '/.netlify/functions/claude';
+// NOTE: For production, move this to a Netlify Function so your
+// key is never exposed in the browser. See netlify-function-setup.txt
+
+// ============================================================
+// APP STATE
+// ============================================================
+let questions = [];
+let currentQ = 0;
+let score = 0;
+let answered = false;
+let selectedState = '';
+let selectedCareer = '';
+let reviewData = [];
+
+// ============================================================
+// SETUP
+// ============================================================
+function selectCareer(el, career) {
+  document.querySelectorAll('.career-option').forEach(c => {
+    c.classList.remove('selected');
+    c.querySelector('.co-check').innerHTML = '';
+  });
+  el.classList.add('selected');
+  el.querySelector('.co-check').innerHTML = '✓';
+  selectedCareer = career;
+  checkReady();
+}
+
+document.getElementById('stateSelect').addEventListener('change', function() {
+  selectedState = this.value;
+  checkReady();
+});
+
+function checkReady() {
+  const btn = document.getElementById('startBtn');
+  btn.disabled = !(selectedState && selectedCareer);
+}
+
+// ============================================================
+// GENERATE QUESTIONS VIA ANTHROPIC API
+// ============================================================
+async function startTrial() {
+  showScreen('screen-loading');
+  document.getElementById('loadingCareer').textContent = selectedCareer;
+  document.getElementById('loadingState').textContent = selectedState;
+
+  const prompt = `You are an expert licensing exam question writer. Generate exactly 10 multiple choice practice questions for a ${selectedCareer} licensing exam in ${selectedState}.
+
+Requirements:
+- Questions must be accurate and reflect actual ${selectedState} ${selectedCareer} exam content
+- Each question must have exactly 4 answer choices (A, B, C, D)
+- Only one answer is correct
+- Include a clear explanation of why the correct answer is right
+- Mix of difficulty — some straightforward, some scenario-based
+- Questions should cover different topics within ${selectedCareer} licensing
+
+Respond with ONLY valid JSON, no extra text:
+{
+  "questions": [
+    {
+      "question": "The question text here",
+      "answers": ["Answer A text", "Answer B text", "Answer C text", "Answer D text"],
+      "correct": 0,
+      "explanation": "Explanation of why this answer is correct and relevant context"
+    }
+  ]
+}
+
+The "correct" field is the index (0-3) of the correct answer in the answers array.`;
+
+  try {
+    const response = await fetch(ANTHROPIC_FUNCTION_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-haiku-4-5',
+        max_tokens: 4000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    if (!response.ok) throw new Error('API request failed');
+
+    const data = await response.json();
+    const text = data.content.map(c => c.text || '').join('');
+    const clean = text.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+
+    questions = parsed.questions;
+    currentQ = 0;
+    score = 0;
+    reviewData = [];
+
+    showScreen('screen-quiz');
+    renderQuestion();
+
+  } catch (err) {
+    showScreen('screen-setup');
+    document.getElementById('setupError').className = 'error-box visible';
+    console.error('Error:', err);
+  }
+}
+
+// ============================================================
+// QUIZ LOGIC
+// ============================================================
+function renderQuestion() {
+  const q = questions[currentQ];
+  answered = false;
+
+  document.getElementById('qNum').textContent = currentQ + 1;
+  document.getElementById('questionNum').textContent = `Question ${currentQ + 1} of 10`;
+  document.getElementById('questionText').textContent = q.question;
+  document.getElementById('scoreDisplay').textContent = `${score}/${currentQ}`;
+  document.getElementById('progressFill').style.width = `${(currentQ / 10) * 100}%`;
+
+  const grid = document.getElementById('answersGrid');
+  grid.innerHTML = '';
+
+  const letters = ['A', 'B', 'C', 'D'];
+  q.answers.forEach((answer, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.innerHTML = `<span class="answer-letter">${letters[i]}</span>${answer}`;
+    btn.onclick = () => selectAnswer(i);
+    grid.appendChild(btn);
+  });
+
+  document.getElementById('explanationBox').className = 'explanation-box';
+  document.getElementById('nextBtn').className = 'next-q-btn';
+}
+
+function selectAnswer(index) {
+  if (answered) return;
+  answered = true;
+
+  const q = questions[currentQ];
+  const buttons = document.querySelectorAll('.answer-btn');
+  const isCorrect = index === q.correct;
+
+  if (isCorrect) score++;
+
+  buttons.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === index && isCorrect) btn.classList.add('correct');
+    else if (i === index && !isCorrect) btn.classList.add('wrong');
+    else if (i === q.correct) btn.classList.add('reveal-correct');
+  });
+
+  document.getElementById('explanationText').textContent = q.explanation;
+  document.getElementById('explanationBox').className = 'explanation-box visible';
+
+  reviewData.push({
+    question: q.question,
+    correct: isCorrect,
+    correctAnswer: q.answers[q.correct]
+  });
+
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.className = 'next-q-btn visible';
+  nextBtn.textContent = currentQ === 9 ? 'See My Results →' : 'Next Question →';
+
+  document.getElementById('scoreDisplay').textContent = `${score}/${currentQ + 1}`;
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= 10) {
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+// ============================================================
+// RESULTS
+// ============================================================
+function showResults() {
+  document.getElementById('progressFill').style.width = '100%';
+  showScreen('screen-results');
+
+  document.getElementById('finalScore').textContent = score;
+
+  const pct = (score / 10) * 100;
+  let title, sub, pwHeadline, pwSub;
+
+  if (pct >= 80) {
+    title = `Strong Start — ${score}/10 ✦`;
+    sub = `You are already scoring above the passing threshold. Imagine what consistent practice with full access could do.`;
+    pwHeadline = `You Are Ready to Level Up`;
+    pwSub = `You scored ${score}/10 on your first try. Full access gives you unlimited questions, a complete exam simulation, and weak spot drilling so you walk into that exam with total confidence.`;
+  } else if (pct >= 60) {
+    title = `Good Foundation — ${score}/10`;
+    sub = `You have the basics down. But ${10 - score} wrong answers on the real exam could mean failing. Let's close those gaps.`;
+    pwHeadline = `${10 - score} Wrong Answers Stand Between You and Your License`;
+    pwSub = `You scored ${score}/10. The real exam is 100 questions — at this rate you would miss ${(10 - score) * 10}. Full access gives you the practice you need to pass the first time.`;
+  } else {
+    title = `More Practice Needed — ${score}/10`;
+    sub = `This is exactly why you practice before the real thing. You have identified where to focus — now let's get you there.`;
+    pwHeadline = `You Found Your Weak Spots — Now Let's Fix Them`;
+    pwSub = `You scored ${score}/10. That is okay — this is practice, not the real exam. Full access gives you unlimited questions, targeted drilling on exactly what you missed, and a complete simulation so you are truly ready.`;
+  }
+
+  document.getElementById('resultsTitle').textContent = title;
+  document.getElementById('resultsSub').textContent = sub;
+  document.getElementById('paywallHeadline').textContent = pwHeadline;
+  document.getElementById('paywallSub').textContent = pwSub;
+
+  // Review list
+  const reviewList = document.getElementById('reviewList');
+  reviewList.innerHTML = '';
+  reviewData.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = `review-item ${item.correct ? 'correct-item' : 'wrong-item'}`;
+    div.innerHTML = `
+      <div class="ri-header">
+        <span class="ri-badge ${item.correct ? 'c' : 'w'}">${item.correct ? '✓ Correct' : '✗ Incorrect'}</span>
+        <span class="ri-q">${item.question}</span>
+      </div>
+      ${!item.correct ? `<div class="ri-answer">Correct answer: <strong>${item.correctAnswer}</strong></div>` : ''}
+    `;
+    reviewList.appendChild(div);
+  });
+}
+
+function resetTrial() {
+  questions = [];
+  currentQ = 0;
+  score = 0;
+  reviewData = [];
+  selectedCareer = '';
+  selectedState = '';
+  document.querySelectorAll('.career-option').forEach(c => {
+    c.classList.remove('selected');
+    c.querySelector('.co-check').innerHTML = '';
+  });
+  document.getElementById('stateSelect').value = '';
+  document.getElementById('startBtn').disabled = true;
+  document.getElementById('setupError').className = 'error-box';
+  showScreen('screen-setup');
+}
+
+// ============================================================
+// SCREEN MANAGEMENT
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

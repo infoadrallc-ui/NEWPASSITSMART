@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pass It Smart — Create Your Account</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0A0F1E;
+    --electric: #3B82F6;
+    --bright: #60A5FA;
+    --gold: #F59E0B;
+    --green: #10B981;
+    --red: #EF4444;
+    --paper: #F8FAFC;
+    --muted: #94A3B8;
+    --border: rgba(255,255,255,0.08);
+    --card: rgba(255,255,255,0.04);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--paper);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    top: -200px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 400px;
+    background: radial-gradient(ellipse, rgba(59,130,246,0.1) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.2rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(10,15,30,0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--paper);
+    text-decoration: none;
+  }
+
+  .nav-logo span { color: var(--electric); }
+
+  .nav-link {
+    color: var(--muted);
+    font-size: 0.88rem;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-link:hover { color: var(--paper); }
+
+  .container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 6rem 1.5rem 4rem;
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  @media (max-width: 700px) {
+    .container { grid-template-columns: 1fr; gap: 2rem; }
+  }
+
+  /* LEFT SIDE — Benefits */
+  .benefits-side { padding-top: 1rem; }
+
+  .benefits-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(59,130,246,0.12);
+    border: 1px solid rgba(59,130,246,0.25);
+    border-radius: 30px;
+    padding: 0.4rem 1rem;
+    font-size: 0.75rem;
+    color: var(--bright);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+
+  .benefits-side h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+
+  .benefits-side h1 span { color: var(--electric); }
+
+  .benefits-side p {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.7;
+    margin-bottom: 2rem;
+    font-weight: 300;
+  }
+
+  .benefits-list { list-style: none; margin-bottom: 2rem; }
+
+  .benefits-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 0.85rem;
+    line-height: 1.5;
+  }
+
+  .benefits-list li .icon {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: rgba(59,130,246,0.12);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  .benefits-list li strong { color: var(--paper); }
+
+  /* Pricing mini */
+  .pricing-mini {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.2rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .pm-plan {
+    flex: 1;
+    min-width: 120px;
+    text-align: center;
+    padding: 0.75rem;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .pm-plan:hover { border-color: var(--electric); }
+  .pm-plan.selected { border-color: var(--electric); background: rgba(59,130,246,0.1); }
+
+  .pm-plan .pm-name { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 0.35rem; }
+  .pm-plan .pm-price { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; }
+  .pm-plan .pm-price span { font-size: 0.75rem; font-weight: 400; color: var(--muted); font-family: 'DM Sans', sans-serif; }
+  .pm-plan .pm-save { font-size: 0.7rem; color: var(--green); margin-top: 0.2rem; }
+
+  /* RIGHT SIDE — Form */
+  .form-side {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+  }
+
+  .form-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+
+  .form-sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 1.8rem; font-weight: 300; }
+
+  .form-group { margin-bottom: 1.1rem; }
+
+  .form-label {
+    display: block;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--electric);
+    margin-bottom: 0.4rem;
+    font-weight: 500;
+  }
+
+  .form-input {
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    color: var(--paper);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-input::placeholder { color: rgba(255,255,255,0.2); }
+  .form-input:focus { border-color: var(--electric); }
+  .form-input.error { border-color: var(--red); }
+
+  .form-input-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  select.form-input {
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+  }
+
+  select.form-input option { background: #111827; }
+
+  .password-wrapper { position: relative; }
+
+  .toggle-pw {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.85rem;
+    padding: 0;
+    transition: color 0.2s;
+  }
+
+  .toggle-pw:hover { color: var(--paper); }
+
+  .field-error {
+    font-size: 0.75rem;
+    color: var(--red);
+    margin-top: 0.3rem;
+    display: none;
+  }
+
+  .field-error.visible { display: block; }
+
+  .divider-line {
+    height: 1px;
+    background: var(--border);
+    margin: 1.5rem 0;
+    position: relative;
+  }
+
+  .divider-line::before {
+    content: 'or continue with';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background: #111827;
+    padding: 0 0.75rem;
+    font-size: 0.72rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* Plan selector in form */
+  .plan-selector {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .plan-option {
+    background: rgba(255,255,255,0.03);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 0.9rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .plan-option:hover { border-color: var(--electric); }
+  .plan-option.selected { border-color: var(--electric); background: rgba(59,130,246,0.1); }
+
+  .po-name { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 0.3rem; }
+  .po-price { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 800; }
+  .po-price span { font-size: 0.72rem; font-weight: 400; color: var(--muted); font-family: 'DM Sans', sans-serif; }
+  .po-save { font-size: 0.7rem; color: var(--green); margin-top: 0.15rem; }
+  .plan-option.selected .po-name { color: var(--electric); }
+
+  .submit-btn {
+    width: 100%;
+    background: var(--electric);
+    color: white;
+    padding: 1rem;
+    border-radius: 12px;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: all 0.25s;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .submit-btn:hover { background: var(--bright); color: var(--navy); transform: translateY(-2px); box-shadow: 0 12px 30px rgba(59,130,246,0.3); }
+  .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .form-note {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  .form-note a { color: var(--electric); text-decoration: none; }
+  .form-note a:hover { text-decoration: underline; }
+
+  /* Loading state */
+  .loading-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,15,30,0.85);
+    backdrop-filter: blur(8px);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .loading-overlay.visible { display: flex; }
+
+  .loading-spinner {
+    width: 48px; height: 48px;
+    border: 3px solid var(--border);
+    border-top-color: var(--electric);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  .loading-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    color: var(--paper);
+  }
+
+  /* Success screen */
+  .success-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: var(--navy);
+    z-index: 300;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 2rem;
+  }
+
+  .success-screen.visible { display: flex; }
+
+  .success-icon {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: rgba(16,185,129,0.12);
+    border: 2px solid var(--green);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .success-screen h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    font-weight: 800;
+    margin-bottom: 0.75rem;
+    animation: fadeUp 0.5s 0.1s ease both;
+  }
+
+  .success-screen p {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    max-width: 440px;
+    margin-bottom: 2rem;
+    animation: fadeUp 0.5s 0.2s ease both;
+  }
+
+  .go-dashboard-btn {
+    background: var(--electric);
+    color: white;
+    padding: 0.9rem 2.5rem;
+    border-radius: 12px;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-block;
+    animation: fadeUp 0.5s 0.3s ease both;
+  }
+
+  .go-dashboard-btn:hover { background: var(--bright); color: var(--navy); }
+
+  /* Error box */
+  .error-box {
+    background: rgba(239,68,68,0.08);
+    border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+    color: #FCA5A5;
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+    display: none;
+  }
+
+  .error-box.visible { display: block; }
+
+  /* Screens */
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeUp 0.4s ease both; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Pass It <span>Smart</span></a>
+  <a href="trial.html" class="nav-link">← Try Free First</a>
+</nav>
+
+<!-- LOADING OVERLAY -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-text" id="loadingText">Creating your account...</div>
+</div>
+
+<!-- SUCCESS SCREEN -->
+<div class="success-screen" id="successScreen">
+  <div class="success-icon">✓</div>
+  <h2>You Are In! Welcome to Pass It Smart</h2>
+  <p>Your account is ready and your subscription is active. Time to start studying — your license is waiting.</p>
+  <a href="dashboard.html" class="go-dashboard-btn">Go to My Dashboard →</a>
+</div>
+
+<div class="container">
+
+  <!-- LEFT — Benefits -->
+  <div class="benefits-side">
+    <div class="benefits-badge">✦ Join Pass It Smart</div>
+    <h1>Everything You Need to <span>Pass First Try</span></h1>
+    <p>AI-powered study guides, unlimited practice questions, task simulations, and a full exam experience — all tailored to your state and career.</p>
+
+    <ul class="benefits-list">
+      <li>
+        <div class="icon">📚</div>
+        <div><strong>Study Guides by Chapter</strong> — structured content covering everything on your exam</div>
+      </li>
+      <li>
+        <div class="icon">🤖</div>
+        <div><strong>AI Tutor</strong> — ask anything, get explained like a real tutor</div>
+      </li>
+      <li>
+        <div class="icon">🎯</div>
+        <div><strong>Task Simulations</strong> — practice real scenarios you will face on the job and the exam</div>
+      </li>
+      <li>
+        <div class="icon">❓</div>
+        <div><strong>Unlimited Practice Questions</strong> — Easy, Medium, Hard — fresh every session</div>
+      </li>
+      <li>
+        <div class="icon">⏱️</div>
+        <div><strong>Full Exam Simulation</strong> — 100 questions, timed, just like the real thing</div>
+      </li>
+      <li>
+        <div class="icon">📍</div>
+        <div><strong>State Specific</strong> — questions built for YOUR state's exam</div>
+      </li>
+    </ul>
+
+    <div class="pricing-mini">
+      <div class="pm-plan selected" id="pmMonthly" onclick="selectPlanMini('monthly')">
+        <div class="pm-name">Monthly</div>
+        <div class="pm-price">$35<span>/mo</span></div>
+        <div class="pm-save">Cancel anytime</div>
+      </div>
+      <div class="pm-plan" id="pmAnnual" onclick="selectPlanMini('annual')">
+        <div class="pm-name">Annual</div>
+        <div class="pm-price">$249<span>/yr</span></div>
+        <div class="pm-save">Save $171</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT — Form -->
+  <div class="form-side">
+    <div class="form-title">Create Your Account</div>
+    <div class="form-sub">Takes less than 2 minutes. No credit card until you choose your plan.</div>
+
+    <!-- STEP 1 — Account Info -->
+    <div class="screen active" id="step1">
+
+      <div class="error-box" id="step1Error"></div>
+
+      <div class="form-input-row">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          <input type="text" class="form-input" id="firstName" placeholder="First name">
+          <div class="field-error" id="firstNameError">Required</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          <input type="text" class="form-input" id="lastName" placeholder="Last name">
+          <div class="field-error" id="lastNameError">Required</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" class="form-input" id="email" placeholder="your@email.com">
+        <div class="field-error" id="emailError">Enter a valid email</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="password-wrapper">
+          <input type="password" class="form-input" id="password" placeholder="At least 8 characters">
+          <button class="toggle-pw" onclick="togglePassword('password', this)" type="button">👁</button>
+        </div>
+        <div class="field-error" id="passwordError">At least 8 characters required</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Your State</label>
+        <select class="form-input" id="userState">
+          <option value="">Select your state...</option>
+          <option>Alabama</option><option>Alaska</option><option>Arizona</option>
+          <option>Arkansas</option><option>California</option><option>Colorado</option>
+          <option>Connecticut</option><option>Delaware</option><option>District of Columbia</option><option>Florida</option>
+          <option>Georgia</option><option>Hawaii</option><option>Idaho</option>
+          <option>Illinois</option><option>Indiana</option><option>Iowa</option>
+          <option>Kansas</option><option>Kentucky</option><option>Louisiana</option>
+          <option>Maine</option><option>Maryland</option><option>Massachusetts</option>
+          <option>Michigan</option><option>Minnesota</option><option>Mississippi</option>
+          <option>Missouri</option><option>Montana</option><option>Nebraska</option>
+          <option>Nevada</option><option>New Hampshire</option><option>New Jersey</option>
+          <option>New Mexico</option><option>New York</option><option>North Carolina</option>
+          <option>North Dakota</option><option>Ohio</option><option>Oklahoma</option>
+          <option>Oregon</option><option>Pennsylvania</option><option>Rhode Island</option>
+          <option>South Carolina</option><option>South Dakota</option><option>Tennessee</option>
+          <option>Texas</option><option>Utah</option><option>Vermont</option>
+          <option>Virginia</option><option>Washington</option><option>West Virginia</option>
+          <option>Wisconsin</option><option>Wyoming</option>
+        </select>
+        <div class="field-error" id="stateError">Please select your state</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Career Track</label>
+        <select class="form-input" id="userCareer">
+          <option value="">Select your career...</option>
+          <option value="Electrician">Electrician</option>
+          <option value="HVAC">HVAC</option>
+          <option value="Plumbing">Plumbing</option>
+          <option value="Real Estate">Real Estate</option>
+          <option value="Insurance">Insurance Licensing</option>
+        </select>
+        <div class="field-error" id="careerError">Please select your career</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Learning Difficulty</label>
+        <select class="form-input" id="userDifficulty">
+          <option value="easy">Easy — Simple explanations, straightforward questions</option>
+          <option value="medium" selected>Medium — Balanced depth and application (recommended)</option>
+          <option value="hard">Hard — Complex scenarios, diagnostic reasoning</option>
+        </select>
+      </div>
+
+      <button class="submit-btn" onclick="goToStep2()">
+        Continue to Payment →
+      </button>
+
+      <div class="form-note">
+        Already have an account? <a href="dashboard.html">Sign in here</a>
+      </div>
+    </div>
+
+    <!-- STEP 2 — Plan Selection -->
+    <div class="screen" id="step2">
+
+      <div style="margin-bottom:1.5rem;">
+        <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--electric);margin-bottom:0.5rem;">Choose Your Plan</div>
+        <div style="font-size:0.82rem;color:var(--muted);font-weight:300;">Full access to all features — cancel anytime</div>
+      </div>
+
+      <div class="plan-selector">
+        <div class="plan-option selected" id="planMonthly" onclick="selectPlan('monthly')">
+          <div class="po-name">Monthly</div>
+          <div class="po-price">$35<span>/mo</span></div>
+          <div class="po-save">Cancel anytime</div>
+        </div>
+        <div class="plan-option" id="planAnnual" onclick="selectPlan('annual')">
+          <div class="po-name">Annual</div>
+          <div class="po-price">$249<span>/yr</span></div>
+          <div class="po-save">Save $171 ✦</div>
+        </div>
+      </div>
+
+      <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:1.1rem;margin-bottom:1.5rem;">
+        <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:0.75rem;">What You Get</div>
+        <div style="display:grid;gap:0.5rem;">
+          <div style="display:flex;gap:0.6rem;font-size:0.82rem;color:var(--muted);"><span style="color:var(--green);">✓</span> Study guides for all 6 career tracks</div>
+          <div style="display:flex;gap:0.6rem;font-size:0.82rem;color:var(--muted);"><span style="color:var(--green);">✓</span> Unlimited AI-generated practice questions</div>
+          <div style="display:flex;gap:0.6rem;font-size:0.82rem;color:var(--muted);"><span style="color:var(--green);">✓</span> AI tutor — ask anything, get real answers</div>
+          <div style="display:flex;gap:0.6rem;font-size:0.82rem;color:var(--muted);"><span style="color:var(--green);">✓</span> Task-based simulations</div>
+          <div style="display:flex;gap:0.6rem;font-size:0.82rem;color:var(--muted);"><span style="color:var(--green);">✓</span> Full timed exam simulation</div>
+          <div style="display:flex;gap:0.6rem;font-size:0.82rem;color:var(--muted);"><span style="color:var(--green);">✓</span> Weak spot tracking and drills</div>
+        </div>
+      </div>
+
+      <button class="submit-btn" id="payBtn" onclick="proceedToPayment()">
+        Pay with Stripe →
+      </button>
+
+      <div style="text-align:center;margin-bottom:1rem;">
+        <button onclick="showStep(1)" style="background:none;border:none;color:var(--muted);font-size:0.82rem;cursor:pointer;text-decoration:underline;font-family:'DM Sans',sans-serif;">← Back</button>
+      </div>
+
+      <div class="form-note">
+        🔒 Secure payment via Stripe. Your card info never touches our servers.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ============================================================
+// CONFIGURATION — Replace with your actual Stripe Payment Links
+// ============================================================
+const STRIPE_MONTHLY_URL = 'https://buy.stripe.com/YOUR_MONTHLY_LINK';
+const STRIPE_ANNUAL_URL = 'https://buy.stripe.com/YOUR_ANNUAL_LINK';
+
+// ============================================================
+// STATE
+// ============================================================
+let selectedPlan = 'monthly';
+let userData = {};
+
+// ============================================================
+// PLAN SELECTION
+// ============================================================
+function selectPlan(plan) {
+  selectedPlan = plan;
+  document.getElementById('planMonthly').classList.toggle('selected', plan === 'monthly');
+  document.getElementById('planAnnual').classList.toggle('selected', plan === 'annual');
+  document.getElementById('payBtn').textContent = plan === 'monthly'
+    ? 'Pay $35/month via Stripe →'
+    : 'Pay $249/year via Stripe →';
+}
+
+function selectPlanMini(plan) {
+  selectedPlan = plan;
+  document.getElementById('pmMonthly').classList.toggle('selected', plan === 'monthly');
+  document.getElementById('pmAnnual').classList.toggle('selected', plan === 'annual');
+}
+
+// ============================================================
+// FORM VALIDATION — STEP 1
+// ============================================================
+function goToStep2() {
+  let valid = true;
+
+  const firstName = document.getElementById('firstName').value.trim();
+  const lastName = document.getElementById('lastName').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const state = document.getElementById('userState').value;
+  const career = document.getElementById('userCareer').value;
+  const difficulty = document.getElementById('userDifficulty').value || 'medium';
+
+  // Clear errors
+  ['firstName','lastName','email','password','state','career'].forEach(id => {
+    document.getElementById(id + 'Error') && (document.getElementById(id + 'Error').className = 'field-error');
+    document.getElementById(id === 'state' ? 'userState' : id === 'career' ? 'userCareer' : id) && 
+      document.getElementById(id === 'state' ? 'userState' : id === 'career' ? 'userCareer' : id).classList.remove('error');
+  });
+
+  if (!firstName) { showFieldError('firstNameError', 'firstName'); valid = false; }
+  if (!lastName) { showFieldError('lastNameError', 'lastName'); valid = false; }
+  if (!email || !email.includes('@')) { showFieldError('emailError', 'email'); valid = false; }
+  if (password.length < 8) { showFieldError('passwordError', 'password'); valid = false; }
+  if (!state) { showFieldError('stateError', 'userState'); valid = false; }
+  if (!career) { showFieldError('careerError', 'userCareer'); valid = false; }
+
+  if (!valid) return;
+
+  // Save user data
+  userData = { firstName, lastName, email, password, state, career, difficulty };
+
+  // Save to localStorage for dashboard
+  localStorage.setItem('pis_user', JSON.stringify({
+    firstName, lastName, email, state, career, difficulty,
+    joinedAt: new Date().toISOString(),
+    subscriptionStatus: 'pending'
+  }));
+
+  showStep(2);
+  selectPlan(selectedPlan);
+}
+
+function showFieldError(errorId, inputId) {
+  const errEl = document.getElementById(errorId);
+  if (errEl) errEl.className = 'field-error visible';
+  const inputEl = document.getElementById(inputId);
+  if (inputEl) inputEl.classList.add('error');
+}
+
+// ============================================================
+// PAYMENT — STEP 2
+// ============================================================
+function proceedToPayment() {
+  const btn = document.getElementById('payBtn');
+  btn.disabled = true;
+  btn.textContent = 'Redirecting to Stripe...';
+
+  // Save pending subscription info
+  const userData = JSON.parse(localStorage.getItem('pis_user') || '{}');
+  userData.selectedPlan = selectedPlan;
+  userData.subscriptionStatus = 'pending_payment';
+  localStorage.setItem('pis_user', JSON.stringify(userData));
+
+  // Small delay then redirect to Stripe
+  setTimeout(() => {
+    const url = selectedPlan === 'monthly' ? STRIPE_MONTHLY_URL : STRIPE_ANNUAL_URL;
+    // Append email so Stripe can pre-fill
+    const fullUrl = `${url}?email=${encodeURIComponent(userData.email || '')}`;
+    window.location.href = fullUrl;
+  }, 800);
+}
+
+// ============================================================
+// SCREEN MANAGEMENT
+// ============================================================
+function showStep(num) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('step' + num).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function togglePassword(inputId, btn) {
+  const input = document.getElementById(inputId);
+  if (input.type === 'password') {
+    input.type = 'text';
+    btn.textContent = '🙈';
+  } else {
+    input.type = 'password';
+    btn.textContent = '👁';
+  }
+}
+
+// ============================================================
+// CHECK IF RETURNING FROM STRIPE
+// Check URL params on load — Stripe redirects back with ?success=true
+// ============================================================
+window.addEventListener('load', () => {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('success') === 'true') {
+    const userData = JSON.parse(localStorage.getItem('pis_user') || '{}');
+    userData.subscriptionStatus = 'active';
+    localStorage.setItem('pis_user', JSON.stringify(userData));
+    document.getElementById('successScreen').className = 'success-screen visible';
+  }
+
+  // Pre-select plan from URL param
+  const plan = params.get('plan');
+  if (plan === 'annual') {
+    selectPlan('annual');
+    selectPlanMini('annual');
+  }
+});
+</script>
+</body>
+</html>

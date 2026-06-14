@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pass It Smart — Exam Simulation</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0A0F1E;
+    --electric: #3B82F6;
+    --bright: #60A5FA;
+    --gold: #F59E0B;
+    --green: #10B981;
+    --red: #EF4444;
+    --paper: #F8FAFC;
+    --muted: #94A3B8;
+    --border: rgba(255,255,255,0.08);
+    --card: rgba(255,255,255,0.04);
+    --sidebar-w: 240px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--navy); font-family: 'DM Sans', sans-serif; color: var(--paper); min-height: 100vh; display: flex; }
+  .sidebar { width: var(--sidebar-w); min-height: 100vh; background: rgba(255,255,255,0.02); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; z-index: 50; transition: transform 0.3s; }
+  .sidebar-logo { padding: 1.5rem 1.5rem 1rem; font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 800; color: var(--paper); text-decoration: none; border-bottom: 1px solid var(--border); display: block; }
+  .sidebar-logo span { color: var(--electric); }
+  .sidebar-user { padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); }
+  .user-name { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; margin-bottom: 0.2rem; }
+  .user-career { font-size: 0.75rem; color: var(--muted); }
+  .user-state { font-size: 0.72rem; color: var(--electric); margin-top: 0.15rem; }
+  .sidebar-nav { flex: 1; padding: 1rem 0; }
+  .nav-section-label { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--muted); padding: 0.5rem 1.5rem 0.25rem; opacity: 0.6; }
+  .nav-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 1.5rem; color: var(--muted); text-decoration: none; font-size: 0.88rem; transition: all 0.2s; border-left: 3px solid transparent; }
+  .nav-item:hover { color: var(--paper); background: rgba(255,255,255,0.03); }
+  .nav-item.active { color: var(--paper); background: rgba(59,130,246,0.08); border-left-color: var(--electric); }
+  .nav-item .nav-icon { font-size: 1rem; width: 20px; text-align: center; flex-shrink: 0; }
+  .sidebar-footer { padding: 1rem 1.5rem; border-top: 1px solid var(--border); }
+  .streak-display { display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: var(--gold); margin-bottom: 0.75rem; }
+  .sign-out { font-size: 0.78rem; color: var(--muted); cursor: pointer; transition: color 0.2s; background: none; border: none; font-family: 'DM Sans', sans-serif; padding: 0; }
+  .sign-out:hover { color: var(--red); }
+  .mobile-header { display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 60; padding: 1rem 1.5rem; background: rgba(10,15,30,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); align-items: center; justify-content: space-between; }
+  .mobile-logo { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 800; }
+  .mobile-logo span { color: var(--electric); }
+  .menu-btn { background: none; border: none; color: var(--paper); font-size: 1.2rem; cursor: pointer; }
+  .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 40; }
+  .main { margin-left: var(--sidebar-w); flex: 1; padding: 2rem; min-height: 100vh; max-width: calc(100vw - var(--sidebar-w)); }
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeUp 0.4s ease both; }
+
+  /* INTRO SCREEN */
+  .intro-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 3rem 2rem; text-align: center; max-width: 620px; margin: 0 auto; }
+  .intro-icon { font-size: 3rem; margin-bottom: 1.2rem; }
+  .intro-title { font-family: 'Syne', sans-serif; font-size: clamp(1.5rem, 4vw, 2.2rem); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.75rem; }
+  .intro-sub { color: var(--muted); font-size: 0.95rem; line-height: 1.6; margin-bottom: 2rem; font-weight: 300; }
+
+  .exam-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; margin-bottom: 2rem; }
+  .exam-detail-card { background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; text-align: center; }
+  .ed-value { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; color: var(--electric); margin-bottom: 0.2rem; }
+  .ed-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+  .rules-list { list-style: none; text-align: left; margin-bottom: 2rem; display: grid; gap: 0.6rem; }
+  .rules-list li { display: flex; gap: 0.6rem; font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
+  .rules-list li span { flex-shrink: 0; }
+
+  .start-exam-btn { width: 100%; background: var(--electric); color: white; padding: 1rem; border-radius: 12px; font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; border: none; cursor: pointer; transition: all 0.25s; }
+  .start-exam-btn:hover { background: var(--bright); color: var(--navy); transform: translateY(-2px); box-shadow: 0 12px 30px rgba(59,130,246,0.3); }
+  .start-exam-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* EXAM SCREEN */
+  .exam-topbar { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1.2rem; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.75rem; }
+
+  .exam-timer { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem; }
+  .exam-timer.warning { color: var(--gold); }
+  .exam-timer.critical { color: var(--red); animation: timerPulse 1s ease-in-out infinite; }
+  .timer-icon { font-size: 1rem; }
+
+  .exam-progress-info { text-align: center; }
+  .ep-num { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; }
+  .ep-sub { font-size: 0.72rem; color: var(--muted); }
+
+  .flag-btn { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.2); border-radius: 8px; padding: 0.4rem 0.8rem; font-size: 0.78rem; color: var(--gold); cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+  .flag-btn:hover { background: rgba(245,158,11,0.2); }
+  .flag-btn.flagged { background: rgba(245,158,11,0.2); border-color: var(--gold); }
+
+  .progress-bar-container { height: 4px; background: rgba(255,255,255,0.06); border-radius: 4px; margin-bottom: 1.5rem; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: var(--electric); border-radius: 4px; transition: width 0.3s; }
+
+  /* Exam layout */
+  .exam-layout { display: grid; grid-template-columns: 1fr 220px; gap: 1.5rem; align-items: start; }
+  @media (max-width: 800px) { .exam-layout { grid-template-columns: 1fr; } }
+
+  .question-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.8rem; margin-bottom: 1.2rem; }
+  .q-num-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--electric); margin-bottom: 0.75rem; font-weight: 500; }
+  .question-text { font-family: 'Syne', sans-serif; font-size: clamp(0.95rem, 2vw, 1.15rem); font-weight: 600; line-height: 1.55; margin-bottom: 1.5rem; }
+  .answers-grid { display: grid; gap: 0.65rem; }
+
+  .answer-btn { background: rgba(255,255,255,0.03); border: 1.5px solid var(--border); border-radius: 12px; padding: 0.85rem 1rem; text-align: left; cursor: pointer; transition: all 0.2s; display: flex; align-items: flex-start; gap: 0.8rem; font-family: 'DM Sans', sans-serif; font-size: 0.88rem; color: var(--paper); line-height: 1.5; }
+  .answer-btn:hover { border-color: var(--electric); background: rgba(59,130,246,0.06); }
+  .answer-btn.selected { border-color: var(--electric); background: rgba(59,130,246,0.1); }
+
+  .answer-letter { width: 26px; height: 26px; border-radius: 7px; background: rgba(255,255,255,0.06); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-size: 0.72rem; font-weight: 700; flex-shrink: 0; transition: all 0.2s; }
+  .answer-btn.selected .answer-letter { background: var(--electric); border-color: var(--electric); color: white; }
+
+  .exam-nav { display: flex; gap: 0.75rem; }
+  .exam-nav-btn { flex: 1; padding: 0.85rem; border-radius: 10px; font-family: 'Syne', sans-serif; font-size: 0.88rem; font-weight: 700; border: none; cursor: pointer; transition: all 0.2s; }
+  .btn-prev { background: var(--card); color: var(--muted); border: 1px solid var(--border); }
+  .btn-prev:hover { border-color: var(--paper); color: var(--paper); }
+  .btn-next-q { background: var(--electric); color: white; }
+  .btn-next-q:hover { background: var(--bright); color: var(--navy); }
+  .btn-submit { background: var(--green); color: white; }
+  .btn-submit:hover { background: #059669; }
+
+  /* Question grid panel */
+  .q-grid-panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.1rem; position: sticky; top: 1rem; }
+  .qg-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 0.75rem; }
+  .q-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.35rem; margin-bottom: 0.75rem; }
+  .q-dot { width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-family: 'Syne', sans-serif; font-weight: 700; cursor: pointer; transition: all 0.15s; color: var(--muted); }
+  .q-dot:hover { border-color: var(--electric); color: var(--paper); }
+  .q-dot.answered { background: rgba(59,130,246,0.15); border-color: rgba(59,130,246,0.3); color: var(--electric); }
+  .q-dot.current { background: var(--electric); border-color: var(--electric); color: white; }
+  .q-dot.flagged-dot { background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.3); color: var(--gold); }
+
+  .qg-legend { display: grid; gap: 0.35rem; }
+  .legend-item { display: flex; align-items: center; gap: 0.4rem; font-size: 0.72rem; color: var(--muted); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 3px; }
+
+  /* LOADING */
+  .loading-screen { text-align: center; padding: 4rem 2rem; }
+  .loading-icon { font-size: 2.5rem; margin-bottom: 1rem; animation: spin 1.5s linear infinite; }
+  .loading-screen h3 { font-family: 'Syne', sans-serif; font-size: 1.3rem; margin-bottom: 0.5rem; }
+  .loading-screen p { color: var(--muted); font-size: 0.85rem; }
+
+  /* RESULTS */
+  .results-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  @media (max-width: 700px) { .results-layout { grid-template-columns: 1fr; } }
+
+  .result-hero { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 2.5rem; text-align: center; }
+  .pass-fail-badge { display: inline-block; padding: 0.5rem 1.5rem; border-radius: 30px; font-family: 'Syne', sans-serif; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1.2rem; }
+  .pass-fail-badge.pass { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+  .pass-fail-badge.fail { background: rgba(239,68,68,0.1); color: var(--red); border: 1px solid rgba(239,68,68,0.2); }
+
+  .big-score { font-family: 'Syne', sans-serif; font-size: 4rem; font-weight: 800; line-height: 1; margin-bottom: 0.3rem; }
+  .big-score.pass-color { color: var(--green); }
+  .big-score.fail-color { color: var(--red); }
+  .score-details { font-size: 0.88rem; color: var(--muted); margin-bottom: 0.5rem; }
+  .passing-info { font-size: 0.82rem; color: var(--muted); margin-bottom: 1.5rem; }
+  .passing-info strong { color: var(--paper); }
+
+  .result-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1.5rem; }
+  .rs-item { background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem; text-align: center; }
+  .rs-num { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 800; margin-bottom: 0.15rem; }
+  .rs-label { font-size: 0.7rem; color: var(--muted); }
+
+  .result-actions { display: flex; flex-direction: column; gap: 0.75rem; }
+  .btn-primary { background: var(--electric); color: white; padding: 0.85rem; border-radius: 10px; font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; border: none; cursor: pointer; transition: all 0.2s; width: 100%; }
+  .btn-primary:hover { background: var(--bright); color: var(--navy); }
+  .btn-secondary-outline { background: transparent; color: var(--paper); padding: 0.85rem; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.88rem; border: 1px solid var(--border); cursor: pointer; transition: all 0.2s; width: 100%; }
+  .btn-secondary-outline:hover { border-color: var(--paper); }
+
+  /* Review panel */
+  .review-panel { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 1.5rem; max-height: 600px; overflow-y: auto; }
+  .review-panel::-webkit-scrollbar { width: 4px; }
+  .review-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  .review-title { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 1rem; }
+
+  .review-item { padding: 0.85rem; border-radius: 10px; margin-bottom: 0.6rem; border-left: 3px solid; }
+  .review-item.correct-r { background: rgba(16,185,129,0.05); border-left-color: var(--green); }
+  .review-item.wrong-r { background: rgba(239,68,68,0.05); border-left-color: var(--red); }
+  .review-item.flagged-r { background: rgba(245,158,11,0.05); border-left-color: var(--gold); }
+  .ri-header { display: flex; gap: 0.5rem; align-items: flex-start; margin-bottom: 0.35rem; }
+  .ri-badge { font-size: 0.65rem; font-weight: 600; padding: 0.12rem 0.45rem; border-radius: 5px; flex-shrink: 0; margin-top: 0.1rem; }
+  .ri-badge.c { background: rgba(16,185,129,0.15); color: var(--green); }
+  .ri-badge.w { background: rgba(239,68,68,0.1); color: var(--red); }
+  .ri-q { font-size: 0.82rem; color: var(--paper); line-height: 1.4; }
+  .ri-answer { font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; }
+  .ri-answer strong { color: var(--green); }
+
+  /* Topic breakdown */
+  .topic-section { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.2rem; margin-top: 1rem; }
+  .ts-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 0.75rem; }
+  .ts-item { margin-bottom: 0.75rem; }
+  .ts-item-header { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 0.3rem; }
+  .ts-topic { color: var(--muted); }
+  .ts-score { font-weight: 500; }
+  .ts-score.good { color: var(--green); }
+  .ts-score.needs { color: var(--red); }
+  .ts-bar { height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden; }
+  .ts-fill { height: 100%; border-radius: 2px; }
+
+  @media (max-width: 768px) { .sidebar { transform: translateX(-100%); } .sidebar.open { transform: translateX(0); } .sidebar-overlay.visible { display: block; } .mobile-header { display: flex; } .main { margin-left: 0; padding: 5rem 1rem 2rem; max-width: 100vw; } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes timerPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+</style>
+</head>
+<body>
+
+<div class="mobile-header"><div class="mobile-logo">Pass It <span>Smart</span></div><button class="menu-btn" onclick="toggleSidebar()">☰</button></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<div class="sidebar" id="sidebar">
+  <a href="index.html" class="sidebar-logo">Pass It <span>Smart</span></a>
+  <div class="sidebar-user">
+    <div class="user-name" id="sidebarName">—</div>
+    <div class="user-career" id="sidebarCareer">—</div>
+    <div class="user-state" id="sidebarState">—</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <a class="nav-item" href="dashboard.html"><span class="nav-icon">🏠</span> Dashboard</a>
+    <div class="nav-section-label">Study Path</div>
+    <a class="nav-item" href="study.html"><span class="nav-icon">📚</span> Study Guides</a>
+    <a class="nav-item" href="tutor.html"><span class="nav-icon">🤖</span> AI Tutor</a>
+    <a class="nav-item" href="simulation.html"><span class="nav-icon">🎯</span> Simulations</a>
+    <a class="nav-item" href="practice.html"><span class="nav-icon">❓</span> Practice Questions</a>
+    <div class="nav-section-label">Exam</div>
+    <a class="nav-item active" href="exam.html"><span class="nav-icon">⏱️</span> Exam Simulation</a>
+    <div class="nav-section-label">More</div>
+    <a class="nav-item" href="practice.html?mode=daily"><span class="nav-icon">⚡</span> Daily Challenge</a>
+    <a class="nav-item" href="practice.html?mode=weakspots"><span class="nav-icon">🎯</span> Weak Spots</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="streak-display">🔥 <span id="streakCount">0</span> day streak</div>
+    <button class="sign-out" onclick="signOut()">Sign Out</button>
+  </div>
+</div>
+
+<main class="main">
+
+  <!-- INTRO -->
+  <div class="screen active" id="screenIntro">
+    <div class="intro-card">
+      <div class="intro-icon">⏱️</div>
+      <div class="intro-title">Exam Simulation</div>
+      <div class="intro-sub" id="introSub">A full-length practice exam just like the real thing. No hints. No explanations until the end. This is your test run.</div>
+      <div class="exam-details">
+        <div class="exam-detail-card"><div class="ed-value">100</div><div class="ed-label">Questions</div></div>
+        <div class="exam-detail-card"><div class="ed-value">2.5</div><div class="ed-label">Hours</div></div>
+        <div class="exam-detail-card"><div class="ed-value">70%</div><div class="ed-label">To Pass</div></div>
+        <div class="exam-detail-card"><div class="ed-value" id="careerAbbr">RE</div><div class="ed-label">Career</div></div>
+      </div>
+      <ul class="rules-list">
+        <li><span>⏱️</span> Timer counts down from 2 hours 30 minutes</li>
+        <li><span>🚫</span> No answer explanations until you submit</li>
+        <li><span>🔄</span> You can go back and change answers anytime</li>
+        <li><span>🚩</span> Flag questions to review before submitting</li>
+        <li><span>📊</span> Full breakdown by topic after you submit</li>
+        <li><span>✅</span> Score of 70% or higher = passing</li>
+      </ul>
+      <button class="start-exam-btn" id="startExamBtn" onclick="loadExam()">Begin Exam Simulation →</button>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div class="screen" id="screenLoading">
+    <div class="loading-screen">
+      <div class="loading-icon">⚡</div>
+      <h3>Generating Your Exam...</h3>
+      <p id="loadingDesc">Creating 100 questions for your exam simulation</p>
+    </div>
+  </div>
+
+  <!-- EXAM -->
+  <div class="screen" id="screenExam">
+    <div class="exam-topbar">
+      <div class="exam-timer" id="examTimer">⏱️ 2:30:00</div>
+      <div class="exam-progress-info">
+        <div class="ep-num" id="examQNum">1 / 100</div>
+        <div class="ep-sub" id="answeredCount">0 answered</div>
+      </div>
+      <button class="flag-btn" id="flagBtn" onclick="toggleFlag()">🚩 Flag</button>
+    </div>
+    <div class="progress-bar-container">
+      <div class="progress-bar-fill" id="examProgressFill" style="width:0%"></div>
+    </div>
+    <div class="exam-layout">
+      <div>
+        <div class="question-card">
+          <div class="q-num-label" id="examQLabel">Question 1 of 100</div>
+          <div class="question-text" id="examQText"></div>
+          <div class="answers-grid" id="examAnswersGrid"></div>
+        </div>
+        <div class="exam-nav">
+          <button class="exam-nav-btn btn-prev" id="prevBtn" onclick="goToQuestion(currentExamQ - 1)" disabled>← Previous</button>
+          <button class="exam-nav-btn btn-next-q" id="nextQBtn" onclick="goToQuestion(currentExamQ + 1)">Next →</button>
+          <button class="exam-nav-btn btn-submit" id="submitBtn" onclick="confirmSubmit()" style="display:none">Submit Exam ✓</button>
+        </div>
+      </div>
+      <div class="q-grid-panel">
+        <div class="qg-title">Question Map</div>
+        <div class="q-grid" id="questionGrid"></div>
+        <div class="qg-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--electric);border-radius:3px;"></div> Current</div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(59,130,246,0.3);border-radius:3px;"></div> Answered</div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(245,158,11,0.3);border-radius:3px;"></div> Flagged</div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(255,255,255,0.04);border-radius:3px;border:1px solid rgba(255,255,255,0.1);"></div> Not answered</div>
+        </div>
+        <div style="margin-top:1rem;">
+          <button onclick="confirmSubmit()" style="width:100%;background:var(--green);color:white;padding:0.7rem;border-radius:8px;border:none;font-family:'Syne',sans-serif;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.background='#059669'" onmouseout="this.style.background='var(--green)'">Submit Exam</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="screen" id="screenResults">
+    <div style="font-family:'Syne',sans-serif;font-size:clamp(1.3rem,3vw,1.8rem);font-weight:800;margin-bottom:1.5rem;">Exam Complete — Here Are Your Results</div>
+    <div class="results-layout">
+      <div>
+        <div class="result-hero">
+          <div class="pass-fail-badge" id="passFail">PASS</div>
+          <div class="big-score" id="bigScore"></div>
+          <div class="score-details" id="scoreDetails"></div>
+          <div class="passing-info" id="passingInfo"></div>
+          <div class="result-stats">
+            <div class="rs-item"><div class="rs-num" id="rsCorrect" style="color:var(--green)"></div><div class="rs-label">Correct</div></div>
+            <div class="rs-item"><div class="rs-num" id="rsWrong" style="color:var(--red)"></div><div class="rs-label">Incorrect</div></div>
+            <div class="rs-item"><div class="rs-num" id="rsTime" style="color:var(--electric)"></div><div class="rs-label">Time Used</div></div>
+            <div class="rs-item"><div class="rs-num" id="rsFlagged" style="color:var(--gold)"></div><div class="rs-label">Flagged</div></div>
+          </div>
+          <div class="topic-section">
+            <div class="ts-title">Score by Topic</div>
+            <div id="topicScores"></div>
+          </div>
+        </div>
+        <div class="result-actions" style="margin-top:1rem;">
+          <button class="btn-primary" onclick="showScreen('screenIntro')">Retake Exam</button>
+          <button class="btn-secondary-outline" onclick="window.location.href='practice.html?mode=weakspots'">Drill Weak Spots</button>
+          <button class="btn-secondary-outline" onclick="window.location.href='dashboard.html'">Back to Dashboard</button>
+        </div>
+      </div>
+      <div>
+        <div class="review-panel">
+          <div class="review-title">Question Review</div>
+          <div id="reviewList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const ANTHROPIC_FUNCTION_URL = '/.netlify/functions/claude';
+
+let user = null;
+let questions = [];
+let userAnswers = {};
+let flaggedQuestions = new Set();
+let currentExamQ = 0;
+let timerInterval = null;
+let timeRemaining = 150 * 60; // 2.5 hours in seconds
+let examStartTime = null;
+
+function init() {
+  const raw = localStorage.getItem('pis_user');
+  if (!raw) { window.location.href = 'signup.html'; return; }
+  user = JSON.parse(raw);
+  const stats = JSON.parse(localStorage.getItem('pis_stats') || '{}');
+  document.getElementById('sidebarName').textContent = `${user.firstName || ''} ${user.lastName || ''}`.trim();
+  document.getElementById('sidebarCareer').textContent = user.career || '—';
+  document.getElementById('sidebarState').textContent = user.state || '—';
+  document.getElementById('streakCount').textContent = stats.streak || 0;
+  document.getElementById('introSub').textContent = `A full-length ${user.career} practice exam for ${user.state}. No hints. No explanations until the end. This is your test run.`;
+  const abbr = { 'Real Estate': 'RE', 'Life & Health Insurance': 'L&H', 'Property & Casualty Insurance': 'P&C', 'HVAC': 'HVAC', 'Electrician': 'ELEC', 'Plumbing': 'PLMB' };
+  document.getElementById('careerAbbr').textContent = abbr[user.career] || 'EXAM';
+}
+
+async function loadExam() {
+  document.getElementById('startExamBtn').disabled = true;
+  showScreen('screenLoading');
+  document.getElementById('loadingDesc').textContent = `Creating 100 ${user.career} questions for ${user.state}`;
+
+  const prompt = `Generate exactly 100 multiple choice ${user.career} licensing exam questions for ${user.state}.
+
+Requirements:
+- Mix of all topics covered in the ${user.career} licensing exam
+- Realistic exam difficulty — similar to the actual state licensing exam
+- Mix of easy (30%), medium (50%), and hard (20%) questions
+- 4 answer choices per question
+- One correct answer per question
+- Brief explanation for each correct answer
+- Include topic label for each question
+
+Respond with ONLY valid JSON — no extra text:
+{"questions":[{"question":"text","answers":["A","B","C","D"],"correct":0,"explanation":"brief explanation","topic":"topic name"}]}`;
+
+  try {
+    const response = await fetch(ANTHROPIC_FUNCTION_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json',    },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 16000, messages: [{ role: 'user', content: prompt }] })
+    });
+    if (!response.ok) throw new Error('API error');
+    const data = await response.json();
+    const text = data.content.map(c => c.text || '').join('');
+    const clean = text.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+    questions = parsed.questions;
+    userAnswers = {};
+    flaggedQuestions = new Set();
+    currentExamQ = 0;
+    examStartTime = Date.now();
+    buildQuestionGrid();
+    showScreen('screenExam');
+    renderExamQuestion();
+    startTimer();
+  } catch (err) {
+    alert('Could not generate exam questions. Please try again.');
+    showScreen('screenIntro');
+    document.getElementById('startExamBtn').disabled = false;
+    console.error(err);
+  }
+}
+
+function buildQuestionGrid() {
+  const grid = document.getElementById('questionGrid');
+  grid.innerHTML = '';
+  questions.forEach((q, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'q-dot';
+    dot.id = `qdot-${i}`;
+    dot.textContent = i + 1;
+    dot.onclick = () => goToQuestion(i);
+    grid.appendChild(dot);
+  });
+}
+
+function renderExamQuestion() {
+  const q = questions[currentExamQ];
+  document.getElementById('examQLabel').textContent = `Question ${currentExamQ + 1} of ${questions.length}`;
+  document.getElementById('examQNum').textContent = `${currentExamQ + 1} / ${questions.length}`;
+  document.getElementById('examQText').textContent = q.question;
+  document.getElementById('examProgressFill').style.width = `${((currentExamQ + 1) / questions.length) * 100}%`;
+
+  const answered = Object.keys(userAnswers).length;
+  document.getElementById('answeredCount').textContent = `${answered} answered`;
+
+  const grid = document.getElementById('examAnswersGrid');
+  grid.innerHTML = '';
+  ['A','B','C','D'].forEach((letter, i) => {
+    const btn = document.createElement('button');
+    btn.className = `answer-btn${userAnswers[currentExamQ] === i ? ' selected' : ''}`;
+    btn.innerHTML = `<span class="answer-letter">${letter}</span>${q.answers[i]}`;
+    btn.onclick = () => selectExamAnswer(i);
+    grid.appendChild(btn);
+  });
+
+  const flagBtn = document.getElementById('flagBtn');
+  flagBtn.className = `flag-btn${flaggedQuestions.has(currentExamQ) ? ' flagged' : ''}`;
+  flagBtn.textContent = flaggedQuestions.has(currentExamQ) ? '🚩 Flagged' : '🚩 Flag';
+
+  document.getElementById('prevBtn').disabled = currentExamQ === 0;
+
+  const isLast = currentExamQ === questions.length - 1;
+  document.getElementById('nextQBtn').style.display = isLast ? 'none' : 'block';
+  document.getElementById('submitBtn').style.display = isLast ? 'block' : 'none';
+
+  updateQuestionGrid();
+}
+
+function selectExamAnswer(index) {
+  userAnswers[currentExamQ] = index;
+  renderExamQuestion();
+}
+
+function goToQuestion(index) {
+  if (index < 0 || index >= questions.length) return;
+  currentExamQ = index;
+  renderExamQuestion();
+}
+
+function toggleFlag() {
+  if (flaggedQuestions.has(currentExamQ)) flaggedQuestions.delete(currentExamQ);
+  else flaggedQuestions.add(currentExamQ);
+  renderExamQuestion();
+}
+
+function updateQuestionGrid() {
+  questions.forEach((q, i) => {
+    const dot = document.getElementById(`qdot-${i}`);
+    if (!dot) return;
+    if (i === currentExamQ) dot.className = 'q-dot current';
+    else if (flaggedQuestions.has(i)) dot.className = 'q-dot flagged-dot';
+    else if (userAnswers[i] !== undefined) dot.className = 'q-dot answered';
+    else dot.className = 'q-dot';
+  });
+}
+
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timeRemaining--;
+    const h = Math.floor(timeRemaining / 3600);
+    const m = Math.floor((timeRemaining % 3600) / 60);
+    const s = timeRemaining % 60;
+    const display = `⏱️ ${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    const el = document.getElementById('examTimer');
+    el.textContent = display;
+    if (timeRemaining <= 300) el.className = 'exam-timer critical';
+    else if (timeRemaining <= 900) el.className = 'exam-timer warning';
+    if (timeRemaining <= 0) { clearInterval(timerInterval); submitExam(); }
+  }, 1000);
+}
+
+function confirmSubmit() {
+  const answered = Object.keys(userAnswers).length;
+  const unanswered = questions.length - answered;
+  if (unanswered > 0) {
+    if (!confirm(`You have ${unanswered} unanswered question${unanswered > 1 ? 's' : ''}. Submit anyway?`)) return;
+  }
+  submitExam();
+}
+
+function submitExam() {
+  clearInterval(timerInterval);
+  const timeUsed = (150 * 60) - timeRemaining;
+  const hUsed = Math.floor(timeUsed / 3600);
+  const mUsed = Math.floor((timeUsed % 3600) / 60);
+
+  let correct = 0;
+  const topicMap = {};
+  const reviewItems = [];
+
+  questions.forEach((q, i) => {
+    const userAns = userAnswers[i];
+    const isCorrect = userAns === q.correct;
+    if (isCorrect) correct++;
+
+    if (!topicMap[q.topic]) topicMap[q.topic] = { correct: 0, total: 0 };
+    topicMap[q.topic].total++;
+    if (isCorrect) topicMap[q.topic].correct++;
+
+    reviewItems.push({ question: q.question, correct: isCorrect, userAnswer: userAns !== undefined ? q.answers[userAns] : 'Not answered', correctAnswer: q.answers[q.correct], explanation: q.explanation, flagged: flaggedQuestions.has(i) });
+  });
+
+  const pct = Math.round((correct / questions.length) * 100);
+  const passed = pct >= 70;
+
+  document.getElementById('passFail').textContent = passed ? '✓ PASS' : '✗ FAIL';
+  document.getElementById('passFail').className = `pass-fail-badge ${passed ? 'pass' : 'fail'}`;
+  document.getElementById('bigScore').textContent = `${pct}%`;
+  document.getElementById('bigScore').className = `big-score ${passed ? 'pass-color' : 'fail-color'}`;
+  document.getElementById('scoreDetails').textContent = `${correct} correct out of ${questions.length} questions`;
+  document.getElementById('passingInfo').innerHTML = `Passing score: <strong>70%</strong> · Your score: <strong>${pct}%</strong> · ${passed ? '🎉 You passed!' : 'Keep studying — you can do this!'}`;
+  document.getElementById('rsCorrect').textContent = correct;
+  document.getElementById('rsWrong').textContent = questions.length - correct;
+  document.getElementById('rsTime').textContent = `${hUsed}h ${mUsed}m`;
+  document.getElementById('rsFlagged').textContent = flaggedQuestions.size;
+
+  // Topic scores
+  const topicScoresEl = document.getElementById('topicScores');
+  topicScoresEl.innerHTML = Object.entries(topicMap).map(([topic, data]) => {
+    const p = Math.round((data.correct / data.total) * 100);
+    const color = p >= 70 ? 'var(--green)' : 'var(--red)';
+    return `<div class="ts-item"><div class="ts-item-header"><span class="ts-topic">${topic}</span><span class="ts-score ${p >= 70 ? 'good' : 'needs'}">${data.correct}/${data.total} (${p}%)</span></div><div class="ts-bar"><div class="ts-fill" style="width:${p}%;background:${color}"></div></div></div>`;
+  }).join('');
+
+  // Review list
+  const reviewList = document.getElementById('reviewList');
+  reviewList.innerHTML = reviewItems.map(item => `
+    <div class="review-item ${item.correct ? 'correct-r' : 'wrong-r'}${item.flagged ? ' flagged-r' : ''}">
+      <div class="ri-header">
+        <span class="ri-badge ${item.correct ? 'c' : 'w'}">${item.correct ? '✓' : '✗'}</span>
+        <span class="ri-q">${item.question}</span>
+      </div>
+      ${!item.correct ? `<div class="ri-answer">Correct: <strong>${item.correctAnswer}</strong></div>` : ''}
+      <div class="ri-answer" style="margin-top:0.2rem;font-style:italic;">${item.explanation}</div>
+    </div>
+  `).join('');
+
+  // Save stats
+  const stats = JSON.parse(localStorage.getItem('pis_stats') || '{}');
+  stats.questions = (stats.questions || 0) + questions.length;
+  stats.sessions = stats.sessions || [];
+  stats.sessions.push({ score: pct, date: new Date().toISOString(), type: 'exam', count: questions.length });
+  const weakEntries = Object.entries(topicMap).filter(([t,d]) => (d.correct/d.total) < 0.6).map(([topic, data]) => ({ topic, score: Math.round((data.correct/data.total)*100) })).sort((a,b) => a.score - b.score);
+  if (weakEntries.length > 0) stats.weakSpots = weakEntries.slice(0, 3);
+  localStorage.setItem('pis_stats', JSON.stringify(stats));
+
+  const activity = JSON.parse(localStorage.getItem('pis_activity') || '[]');
+  activity.unshift({ type: 'exam', title: `Exam Simulation — ${passed ? 'PASSED' : 'FAILED'}`, date: new Date().toLocaleDateString(), score: pct });
+  localStorage.setItem('pis_activity', JSON.stringify(activity.slice(0, 20)));
+
+  showScreen('screenResults');
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebarOverlay').classList.toggle('visible'); }
+function signOut() { if (confirm('Sign out?')) { localStorage.removeItem('pis_user'); window.location.href = 'index.html'; } }
+
+init();
+</script>
+</body>
+</html>

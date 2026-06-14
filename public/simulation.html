@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pass It Smart — Simulations</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0A0F1E;
+    --electric: #3B82F6;
+    --bright: #60A5FA;
+    --gold: #F59E0B;
+    --green: #10B981;
+    --red: #EF4444;
+    --orange: #F97316;
+    --purple: #8B5CF6;
+    --paper: #F8FAFC;
+    --muted: #94A3B8;
+    --border: rgba(255,255,255,0.08);
+    --card: rgba(255,255,255,0.04);
+    --sidebar-w: 240px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--navy); font-family: 'DM Sans', sans-serif; color: var(--paper); min-height: 100vh; display: flex; }
+  .sidebar { width: var(--sidebar-w); min-height: 100vh; background: rgba(255,255,255,0.02); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; z-index: 50; transition: transform 0.3s; }
+  .sidebar-logo { padding: 1.5rem 1.5rem 1rem; font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 800; color: var(--paper); text-decoration: none; border-bottom: 1px solid var(--border); display: block; }
+  .sidebar-logo span { color: var(--electric); }
+  .sidebar-user { padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); }
+  .user-name { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; margin-bottom: 0.2rem; }
+  .user-career { font-size: 0.75rem; color: var(--muted); }
+  .user-state { font-size: 0.72rem; color: var(--electric); margin-top: 0.15rem; }
+  .sidebar-nav { flex: 1; padding: 1rem 0; }
+  .nav-section-label { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--muted); padding: 0.5rem 1.5rem 0.25rem; opacity: 0.6; }
+  .nav-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 1.5rem; color: var(--muted); text-decoration: none; font-size: 0.88rem; transition: all 0.2s; border-left: 3px solid transparent; }
+  .nav-item:hover { color: var(--paper); background: rgba(255,255,255,0.03); }
+  .nav-item.active { color: var(--paper); background: rgba(59,130,246,0.08); border-left-color: var(--electric); }
+  .nav-item .nav-icon { font-size: 1rem; width: 20px; text-align: center; flex-shrink: 0; }
+  .sidebar-footer { padding: 1rem 1.5rem; border-top: 1px solid var(--border); }
+  .streak-display { display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: var(--gold); margin-bottom: 0.75rem; }
+  .sign-out { font-size: 0.78rem; color: var(--muted); cursor: pointer; transition: color 0.2s; background: none; border: none; font-family: 'DM Sans', sans-serif; padding: 0; }
+  .sign-out:hover { color: var(--red); }
+  .mobile-header { display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 60; padding: 1rem 1.5rem; background: rgba(10,15,30,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); align-items: center; justify-content: space-between; }
+  .mobile-logo { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 800; }
+  .mobile-logo span { color: var(--electric); }
+  .menu-btn { background: none; border: none; color: var(--paper); font-size: 1.2rem; cursor: pointer; }
+  .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 40; }
+  .main { margin-left: var(--sidebar-w); flex: 1; padding: 2rem; min-height: 100vh; }
+  .page-header { margin-bottom: 2rem; }
+  .page-title { font-family: 'Syne', sans-serif; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.25rem; }
+  .page-sub { color: var(--muted); font-size: 0.9rem; font-weight: 300; }
+
+  /* SCREEN SYSTEM */
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeUp 0.4s ease both; }
+
+  /* SCENARIO CARDS */
+  .scenarios-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.2rem; margin-bottom: 2rem; }
+
+  .scenario-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .scenario-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; opacity: 0; transition: opacity 0.2s; }
+  .scenario-card:hover { border-color: var(--orange); transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0,0,0,0.3); }
+  .scenario-card:hover::before { opacity: 1; background: var(--orange); }
+  .scenario-card.completed { border-color: rgba(16,185,129,0.3); }
+  .scenario-card.completed::before { background: var(--green); opacity: 1; }
+
+  .sc-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1rem; gap: 0.5rem; }
+  .sc-icon { font-size: 1.8rem; }
+  .sc-difficulty { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; padding: 0.2rem 0.6rem; border-radius: 20px; font-weight: 600; }
+  .sc-difficulty.easy { background: rgba(16,185,129,0.12); color: var(--green); }
+  .sc-difficulty.medium { background: rgba(245,158,11,0.12); color: var(--gold); }
+  .sc-difficulty.hard { background: rgba(239,68,68,0.1); color: var(--red); }
+
+  .sc-title { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .sc-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.5; margin-bottom: 0.75rem; font-weight: 300; }
+  .sc-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .sc-tag { background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 20px; padding: 0.15rem 0.55rem; font-size: 0.7rem; color: var(--muted); }
+  .sc-status { margin-top: 0.75rem; font-size: 0.72rem; color: var(--green); }
+
+  /* SIMULATION SCREEN */
+  .sim-layout { display: grid; grid-template-columns: 1fr 340px; gap: 1.5rem; align-items: start; }
+  @media (max-width: 900px) { .sim-layout { grid-template-columns: 1fr; } }
+
+  .sim-main-panel { }
+
+  .sim-header {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .sim-title { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 800; margin-bottom: 0.5rem; }
+  .sim-scenario {
+    background: rgba(249,115,22,0.08);
+    border: 1px solid rgba(249,115,22,0.2);
+    border-radius: 12px;
+    padding: 1.2rem;
+    font-size: 0.92rem;
+    color: var(--muted);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  .sim-scenario strong { color: var(--paper); }
+
+  /* Chat in simulation */
+  .sim-chat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .sim-messages { padding: 1.2rem; min-height: 300px; max-height: 450px; overflow-y: auto; display: flex; flex-direction: column; gap: 1rem; }
+  .sim-messages::-webkit-scrollbar { width: 3px; }
+  .sim-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .sim-msg { animation: fadeUp 0.3s ease both; }
+  .sim-msg.ai { }
+  .sim-msg.user-msg { display: flex; justify-content: flex-end; }
+
+  .sim-bubble {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 0.9rem 1.1rem;
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  .sim-bubble.user-b { background: rgba(59,130,246,0.1); border-color: rgba(59,130,246,0.2); color: var(--paper); max-width: 80%; }
+  .sim-bubble strong { color: var(--paper); }
+  .sim-bubble .feedback-good { color: var(--green); font-weight: 500; }
+  .sim-bubble .feedback-improve { color: var(--gold); font-weight: 500; }
+
+  .sim-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--orange); margin-bottom: 0.4rem; font-weight: 500; }
+  .sim-label.user-lbl { color: var(--electric); text-align: right; }
+
+  .sim-input-area { padding: 1rem; border-top: 1px solid var(--border); display: flex; gap: 0.75rem; }
+
+  .sim-input {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    color: var(--paper);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: none;
+    min-height: 44px;
+    max-height: 100px;
+  }
+
+  .sim-input::placeholder { color: rgba(255,255,255,0.2); }
+  .sim-input:focus { border-color: var(--orange); }
+
+  .sim-send {
+    background: var(--orange);
+    border: none;
+    border-radius: 10px;
+    width: 44px; height: 44px;
+    color: white;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .sim-send:hover { background: #ea6b00; }
+  .sim-send:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Side panel */
+  .sim-side-panel { position: sticky; top: 2rem; }
+
+  .side-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.2rem; margin-bottom: 1rem; }
+  .side-card-title { font-family: 'Syne', sans-serif; font-size: 0.88rem; font-weight: 700; margin-bottom: 0.75rem; color: var(--orange); }
+
+  .objective-list { list-style: none; }
+  .objective-item { display: flex; gap: 0.6rem; font-size: 0.82rem; color: var(--muted); margin-bottom: 0.5rem; line-height: 1.4; transition: color 0.2s; }
+  .objective-item .obj-check { flex-shrink: 0; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 0.6rem; transition: all 0.2s; margin-top: 0.1rem; }
+  .objective-item.done .obj-check { background: var(--green); border-color: var(--green); color: white; }
+  .objective-item.done { color: var(--green); }
+
+  .key-terms-list { display: grid; gap: 0.5rem; }
+  .key-term-item { font-size: 0.8rem; }
+  .key-term-item .term { color: var(--bright); font-weight: 500; }
+  .key-term-item .def { color: var(--muted); font-weight: 300; margin-top: 0.1rem; }
+
+  .sim-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  .sim-action-btn { padding: 0.6rem 1.2rem; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 500; cursor: pointer; transition: all 0.2s; border: none; }
+  .btn-end { background: rgba(239,68,68,0.1); color: var(--red); border: 1px solid rgba(239,68,68,0.2); }
+  .btn-end:hover { background: rgba(239,68,68,0.2); }
+  .btn-hint { background: rgba(245,158,11,0.1); color: var(--gold); border: 1px solid rgba(245,158,11,0.2); }
+  .btn-hint:hover { background: rgba(245,158,11,0.2); }
+
+  /* RESULTS */
+  .sim-results { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 2rem; text-align: center; }
+  .result-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .result-title { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; margin-bottom: 0.5rem; }
+  .result-sub { color: var(--muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1.5rem; max-width: 500px; margin-left: auto; margin-right: auto; }
+  .result-feedback { background: rgba(16,185,129,0.06); border: 1px solid rgba(16,185,129,0.2); border-radius: 12px; padding: 1.2rem; margin-bottom: 1.5rem; text-align: left; font-size: 0.88rem; color: var(--muted); line-height: 1.65; }
+  .result-feedback strong { color: var(--green); }
+  .result-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .btn-primary { background: var(--electric); color: white; padding: 0.75rem 1.8rem; border-radius: 10px; font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; border: none; cursor: pointer; transition: all 0.2s; text-decoration: none; display: inline-block; }
+  .btn-primary:hover { background: var(--bright); color: var(--navy); }
+  .btn-ghost { background: transparent; color: var(--paper); padding: 0.75rem 1.8rem; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; border: 1px solid var(--border); cursor: pointer; transition: all 0.2s; }
+  .btn-ghost:hover { border-color: var(--paper); }
+
+  /* Loading */
+  .loading-overlay { display: none; position: fixed; inset: 0; background: rgba(10,15,30,0.8); backdrop-filter: blur(8px); z-index: 200; align-items: center; justify-content: center; flex-direction: column; gap: 1rem; }
+  .loading-overlay.visible { display: flex; }
+  .loading-spinner { width: 44px; height: 44px; border: 3px solid var(--border); border-top-color: var(--orange); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  .loading-msg { color: var(--muted); font-size: 0.88rem; font-style: italic; }
+  .typing-dots { display: flex; gap: 0.4rem; }
+  .typing-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); animation: pulse 1.4s ease-in-out infinite; }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @media (max-width: 768px) { .sidebar { transform: translateX(-100%); } .sidebar.open { transform: translateX(0); } .sidebar-overlay.visible { display: block; } .mobile-header { display: flex; } .main { margin-left: 0; padding: 5rem 1rem 2rem; } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes pulse { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
+</style>
+</head>
+<body>
+
+<div class="mobile-header"><div class="mobile-logo">Pass It <span>Smart</span></div><button class="menu-btn" onclick="toggleSidebar()">☰</button></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<div class="sidebar" id="sidebar">
+  <a href="index.html" class="sidebar-logo">Pass It <span>Smart</span></a>
+  <div class="sidebar-user">
+    <div class="user-name" id="sidebarName">—</div>
+    <div class="user-career" id="sidebarCareer">—</div>
+    <div class="user-state" id="sidebarState">—</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <a class="nav-item" href="dashboard.html"><span class="nav-icon">🏠</span> Dashboard</a>
+    <div class="nav-section-label">Study Path</div>
+    <a class="nav-item" href="study.html"><span class="nav-icon">📚</span> Study Guides</a>
+    <a class="nav-item" href="tutor.html"><span class="nav-icon">🤖</span> AI Tutor</a>
+    <a class="nav-item active" href="simulation.html"><span class="nav-icon">🎯</span> Simulations</a>
+    <a class="nav-item" href="practice.html"><span class="nav-icon">❓</span> Practice Questions</a>
+    <div class="nav-section-label">Exam</div>
+    <a class="nav-item" href="exam.html"><span class="nav-icon">⏱️</span> Exam Simulation</a>
+    <div class="nav-section-label">More</div>
+    <a class="nav-item" href="practice.html?mode=daily"><span class="nav-icon">⚡</span> Daily Challenge</a>
+    <a class="nav-item" href="practice.html?mode=weakspots"><span class="nav-icon">🎯</span> Weak Spots</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="streak-display">🔥 <span id="streakCount">0</span> day streak</div>
+    <button class="sign-out" onclick="signOut()">Sign Out</button>
+  </div>
+</div>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-msg" id="loadingMsg">Setting up your scenario...</div>
+</div>
+
+<main class="main">
+
+  <!-- SCREEN 1: SCENARIO PICKER -->
+  <div class="screen active" id="screenPicker">
+    <div class="page-header">
+      <div class="page-title">🎯 Task Simulations</div>
+      <div class="page-sub" id="pickerSub">Real world scenarios — walk through them step by step with AI coaching</div>
+    </div>
+    <div class="scenarios-grid" id="scenariosGrid"></div>
+  </div>
+
+  <!-- SCREEN 2: SIMULATION -->
+  <div class="screen" id="screenSim">
+    <div style="margin-bottom:1rem;">
+      <button onclick="showScreen('screenPicker')" style="background:none;border:none;color:var(--muted);font-size:0.85rem;cursor:pointer;display:flex;align-items:center;gap:0.4rem;font-family:'DM Sans',sans-serif;padding:0;">← Back to Scenarios</button>
+    </div>
+    <div class="sim-layout">
+      <div class="sim-main-panel">
+        <div class="sim-header">
+          <div class="sim-title" id="simTitle"></div>
+          <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--orange);margin-bottom:0.75rem;">The Scenario</div>
+          <div class="sim-scenario" id="simScenario"></div>
+        </div>
+        <div class="sim-chat">
+          <div class="sim-messages" id="simMessages"></div>
+          <div style="padding:0.75rem 1rem;border-top:1px solid var(--border);">
+            <div class="sim-actions">
+              <button class="sim-action-btn btn-hint" onclick="requestHint()">💡 Get a Hint</button>
+              <button class="sim-action-btn btn-end" onclick="endSimulation()">✓ I Am Done</button>
+            </div>
+          </div>
+          <div class="sim-input-area">
+            <textarea class="sim-input" id="simInput" placeholder="Type your response here... walk through the steps, ask questions, or describe what you would do" rows="2" onkeydown="handleSimKey(event)"></textarea>
+            <button class="sim-send" id="simSendBtn" onclick="sendSimMessage()">→</button>
+          </div>
+        </div>
+      </div>
+      <div class="sim-side-panel">
+        <div class="side-card">
+          <div class="side-card-title">🎯 Objectives</div>
+          <ul class="objective-list" id="objectiveList"></ul>
+        </div>
+        <div class="side-card">
+          <div class="side-card-title">📖 Key Terms</div>
+          <div class="key-terms-list" id="keyTermsList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: RESULTS -->
+  <div class="screen" id="screenResults">
+    <div class="page-header">
+      <div class="page-title">Simulation Complete</div>
+    </div>
+    <div class="sim-results">
+      <div class="result-icon" id="resultIcon">🎉</div>
+      <div class="result-title" id="resultTitle"></div>
+      <div class="result-sub" id="resultSub"></div>
+      <div class="result-feedback" id="resultFeedback"></div>
+      <div class="result-btns">
+        <button class="btn-primary" onclick="showScreen('screenPicker')">Try Another Scenario</button>
+        <a href="practice.html" class="btn-ghost">Practice Questions →</a>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const ANTHROPIC_FUNCTION_URL = '/.netlify/functions/claude';
+
+const scenarioTemplates = {
+  'Real Estate': [
+    { icon: '🏠', title: 'Writing a Purchase Offer', desc: 'A buyer wants to make an offer on a $425,000 home. Walk through the process step by step.', difficulty: 'easy', tags: ['Contracts', 'Agency'], objectives: ['Identify required contract elements', 'Calculate earnest money deposit', 'Explain contingencies to buyer', 'Determine closing timeline'], keyTerms: [{ term: 'Earnest Money', def: 'Deposit showing buyer is serious' }, { term: 'Contingency', def: 'Condition that must be met for sale to proceed' }, { term: 'Counter Offer', def: 'Seller response modifying original offer terms' }] },
+    { icon: '📋', title: 'Listing Appointment', desc: 'A homeowner wants to list their property. You are the agent — what do you cover in the listing appointment?', difficulty: 'medium', tags: ['Agency', 'Ethics', 'Disclosure'], objectives: ['Explain agency relationship', 'Discuss pricing strategy', 'Cover seller disclosure requirements', 'Present marketing plan'], keyTerms: [{ term: 'Listing Agreement', def: 'Contract between seller and agent' }, { term: 'CMA', def: 'Comparative Market Analysis — pricing tool' }, { term: 'Fiduciary Duty', def: "Agent's legal obligation to client" }] },
+    { icon: '⚖️', title: 'Fair Housing Scenario', desc: 'A buyer asks you to only show them homes in neighborhoods with certain demographics. How do you handle this?', difficulty: 'hard', tags: ['Fair Housing', 'Ethics', 'Law'], objectives: ['Identify Fair Housing violation', 'Explain protected classes', 'Handle situation professionally', 'Document appropriately'], keyTerms: [{ term: 'Steering', def: 'Directing buyers to/from areas based on protected class' }, { term: 'Protected Class', def: 'Groups protected under Fair Housing Act' }, { term: 'Blockbusting', def: 'Inducing panic selling using protected class fears' }] }
+  ],
+  'Life & Health Insurance': [
+    { icon: '👨‍👩‍👧', title: 'Family Life Insurance Needs', desc: 'A 35-year-old with two young children wants life insurance. Assess their needs and recommend the right policy.', difficulty: 'easy', tags: ['Life Insurance', 'Needs Analysis'], objectives: ['Calculate income replacement needs', 'Explain term vs whole life', 'Discuss beneficiary designation', 'Present recommendations clearly'], keyTerms: [{ term: 'Face Amount', def: 'Death benefit paid to beneficiary' }, { term: 'Premium', def: 'Regular payment to keep policy in force' }, { term: 'Beneficiary', def: 'Person who receives death benefit' }] },
+    { icon: '🏥', title: 'Health Insurance Claim Denied', desc: 'A policyholder calls — their health insurance claim was denied. Walk through how to handle this.', difficulty: 'medium', tags: ['Health Insurance', 'Claims', 'Compliance'], objectives: ['Explain denial reasons', 'Outline appeal process', 'Review policy provisions', 'Document the interaction'], keyTerms: [{ term: 'EOB', def: 'Explanation of Benefits — claim summary' }, { term: 'Deductible', def: 'Amount paid before insurance kicks in' }, { term: 'Appeal', def: 'Formal request to review denied claim' }] }
+  ],
+  'Property & Casualty Insurance': [
+    { icon: '🏘️', title: 'Homeowners Claim — Water Damage', desc: 'A policyholder calls about significant water damage to their home. Walk through the claims process.', difficulty: 'easy', tags: ['Homeowners', 'Claims', 'Coverage'], objectives: ['Verify coverage applies', 'Initiate claims process', 'Explain deductible impact', 'Set timeline expectations'], keyTerms: [{ term: 'Deductible', def: 'Policyholder portion of each claim' }, { term: 'Adjuster', def: 'Person who evaluates and settles claims' }, { term: 'Subrogation', def: 'Insurer right to recover from responsible party' }] },
+    { icon: '🚗', title: 'Auto Accident Coverage Review', desc: 'A client had an auto accident. Review their policy and explain what is and is not covered.', difficulty: 'medium', tags: ['Auto Insurance', 'Coverage', 'Liability'], objectives: ['Identify applicable coverages', 'Explain liability limits', 'Discuss uninsured motorist', 'Calculate out of pocket costs'], keyTerms: [{ term: 'Liability Coverage', def: 'Pays for damage you cause to others' }, { term: 'Collision', def: 'Covers your vehicle in an accident' }, { term: 'Comprehensive', def: 'Non-collision damage like theft or weather' }] }
+  ],
+  'HVAC': [
+    { icon: '❄️', title: 'Refrigerant Leak Diagnosis', desc: 'A customer reports their AC is not cooling properly. Diagnose the issue and explain the EPA 608 compliance requirements.', difficulty: 'medium', tags: ['EPA 608', 'Refrigerant', 'Diagnosis'], objectives: ['Follow proper safety procedures', 'Identify refrigerant type', 'Explain recovery requirements', 'Document properly per EPA'], keyTerms: [{ term: 'EPA 608', def: 'Federal regulation governing refrigerant handling' }, { term: 'Recovery', def: 'Removing refrigerant before service' }, { term: 'Superheat', def: 'Temperature above refrigerant boiling point' }] },
+    { icon: '🔥', title: 'Furnace Troubleshooting', desc: 'A homeowner has no heat in winter. Walk through the diagnostic process for a gas furnace.', difficulty: 'easy', tags: ['Heating', 'Troubleshooting', 'Safety'], objectives: ['Check safety first', 'Systematic diagnosis steps', 'Identify common failure points', 'Explain findings to customer'], keyTerms: [{ term: 'Heat Exchanger', def: 'Transfers heat from combustion to air' }, { term: 'Limit Switch', def: 'Safety device preventing overheating' }, { term: 'Flue', def: 'Exhaust path for combustion gases' }] }
+  ],
+  'Electrician': [
+    { icon: '⚡', title: 'Residential Panel Upgrade', desc: 'A homeowner wants to upgrade from a 100A to 200A service panel. Walk through the planning and code requirements.', difficulty: 'medium', tags: ['NEC', 'Service', 'Planning'], objectives: ['Calculate load requirements', 'Identify permit requirements', 'Explain NEC compliance', 'Plan safe installation sequence'], keyTerms: [{ term: 'Service Entrance', def: 'Point where utility connects to home' }, { term: 'Load Calculation', def: 'Determining electrical demand of a building' }, { term: 'OCPD', def: 'Over-Current Protection Device' }] },
+    { icon: '🔌', title: 'GFCI Requirement Scenario', desc: 'A homeowner asks why their contractor requires GFCI outlets in the bathroom. Explain the code requirement.', difficulty: 'easy', tags: ['NEC', 'GFCI', 'Safety'], objectives: ['Cite NEC section accurately', 'Explain shock hazard protection', 'Identify all required locations', 'Explain testing procedure'], keyTerms: [{ term: 'GFCI', def: 'Ground Fault Circuit Interrupter — shock protection' }, { term: 'NEC 210.8', def: 'Code section requiring GFCI protection' }, { term: 'Tripping Current', def: '5 milliamps — GFCI activation threshold' }] }
+  ],
+  'Plumbing': [
+    { icon: '🔧', title: 'Water Heater Installation', desc: 'Walk through the proper installation process for a gas water heater including code requirements.', difficulty: 'medium', tags: ['Water Heaters', 'Gas', 'Code'], objectives: ['Verify correct sizing', 'Check gas line requirements', 'Install TPR valve correctly', 'Test for leaks properly'], keyTerms: [{ term: 'TPR Valve', def: 'Temperature Pressure Relief — safety device' }, { term: 'CSST', def: 'Corrugated Stainless Steel Tubing for gas' }, { term: 'Sediment Trap', def: 'Required on gas appliance connections' }] },
+    { icon: '🚿', title: 'DWV System Diagnosis', desc: 'A customer has slow drains and gurgling sounds throughout the house. Diagnose the drain waste vent issue.', difficulty: 'hard', tags: ['DWV', 'Venting', 'Diagnosis'], objectives: ['Explain venting principles', 'Identify likely failure points', 'Describe diagnostic steps', 'Explain code-compliant repair'], keyTerms: [{ term: 'P-Trap', def: 'Water seal preventing sewer gas entry' }, { term: 'Wet Vent', def: 'Pipe serving as both drain and vent' }, { term: 'Stack', def: 'Vertical drain pipe serving multiple floors' }] }
+  ]
+};
+
+let user = null;
+let currentScenario = null;
+let simHistory = [];
+let isSimTyping = false;
+let completedSimulations = [];
+
+function init() {
+  const raw = localStorage.getItem('pis_user');
+  if (!raw) { window.location.href = 'signup.html'; return; }
+  user = JSON.parse(raw);
+  const stats = JSON.parse(localStorage.getItem('pis_stats') || '{}');
+  completedSimulations = JSON.parse(localStorage.getItem('pis_completed_sims') || '[]');
+
+  document.getElementById('sidebarName').textContent = `${user.firstName || ''} ${user.lastName || ''}`.trim();
+  document.getElementById('sidebarCareer').textContent = user.career || '—';
+  document.getElementById('sidebarState').textContent = user.state || '—';
+  document.getElementById('streakCount').textContent = stats.streak || 0;
+  document.getElementById('pickerSub').textContent = `${user.career} scenarios — ${user.state}`;
+
+  buildScenarioCards();
+}
+
+function buildScenarioCards() {
+  const grid = document.getElementById('scenariosGrid');
+  const scenarios = scenarioTemplates[user.career] || scenarioTemplates['Real Estate'];
+  grid.innerHTML = '';
+  scenarios.forEach((sc, i) => {
+    const isDone = completedSimulations.includes(i);
+    const card = document.createElement('div');
+    card.className = `scenario-card${isDone ? ' completed' : ''}`;
+    card.onclick = () => startSimulation(sc, i);
+    card.innerHTML = `
+      <div class="sc-header">
+        <div class="sc-icon">${sc.icon}</div>
+        <div class="sc-difficulty ${sc.difficulty}">${sc.difficulty}</div>
+      </div>
+      <div class="sc-title">${sc.title}</div>
+      <div class="sc-desc">${sc.desc}</div>
+      <div class="sc-tags">${sc.tags.map(t => `<span class="sc-tag">${t}</span>`).join('')}</div>
+      ${isDone ? '<div class="sc-status">✓ Completed</div>' : ''}
+    `;
+    grid.appendChild(card);
+  });
+}
+
+async function startSimulation(scenario, index) {
+  currentScenario = { ...scenario, index };
+  simHistory = [];
+
+  document.getElementById('simTitle').textContent = scenario.title;
+  document.getElementById('simScenario').innerHTML = scenario.desc;
+
+  // Build objectives
+  const objList = document.getElementById('objectiveList');
+  objList.innerHTML = scenario.objectives.map((obj, i) => `
+    <li class="objective-item" id="obj-${i}">
+      <div class="obj-check" id="objCheck-${i}"></div>
+      ${obj}
+    </li>
+  `).join('');
+
+  // Build key terms
+  const termsList = document.getElementById('keyTermsList');
+  termsList.innerHTML = scenario.keyTerms.map(t => `
+    <div class="key-term-item">
+      <div class="term">${t.term}</div>
+      <div class="def">${t.def}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('simMessages').innerHTML = '';
+  showScreen('screenSim');
+
+  // Generate opening message
+  showLoadingOverlay('Setting up your scenario...');
+
+  const openingPrompt = `You are an expert ${user.career} licensing exam instructor running a task-based simulation for a student in ${user.state}.
+
+Simulation: ${scenario.title}
+Scenario: ${scenario.desc}
+Learning Objectives: ${scenario.objectives.join(', ')}
+Key Terms to Cover: ${scenario.keyTerms.map(t => t.term).join(', ')}
+
+Start the simulation with:
+1. A brief engaging introduction to the scenario (2-3 sentences making it feel real)
+2. The first question or prompt to get the student engaged
+3. Be encouraging and professional
+
+Keep it conversational and realistic. You are playing the role of the client/situation AND the instructor coaching them.`;
+
+  try {
+    const response = await fetch(ANTHROPIC_FUNCTION_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json',    },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 600, messages: [{ role: 'user', content: openingPrompt }] })
+    });
+    const data = await response.json();
+    const reply = data.content.map(c => c.text || '').join('');
+    simHistory.push({ role: 'assistant', content: reply });
+    hideLoadingOverlay();
+    addSimMessage('ai', reply);
+  } catch (err) {
+    hideLoadingOverlay();
+    addSimMessage('ai', `Welcome to the ${scenario.title} simulation! ${scenario.desc} Walk me through how you would handle this step by step.`);
+  }
+}
+
+async function sendSimMessage() {
+  const input = document.getElementById('simInput');
+  const text = input.value.trim();
+  if (!text || isSimTyping) return;
+  input.value = '';
+
+  addSimMessage('user', text);
+  simHistory.push({ role: 'user', content: text });
+  isSimTyping = true;
+  document.getElementById('simSendBtn').disabled = true;
+  showSimTyping();
+
+  const systemPrompt = `You are an expert ${user.career} licensing exam instructor coaching a student through a simulation in ${user.state}.
+
+Simulation: ${currentScenario.title}
+Objectives to cover: ${currentScenario.objectives.join(', ')}
+
+Your role:
+- Evaluate their response professionally
+- Give specific feedback on what they got right and what needs improvement
+- Use format: ✅ [what was good] then 💡 [what to add/improve]
+- Ask a follow-up question to continue the simulation
+- Track which objectives they have covered and gently guide them to any they have missed
+- Keep it encouraging and educational
+- Reference ${user.state}-specific requirements where relevant`;
+
+  try {
+    const response = await fetch(ANTHROPIC_FUNCTION_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json',    },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 600, system: systemPrompt, messages: simHistory })
+    });
+    const data = await response.json();
+    const reply = data.content.map(c => c.text || '').join('');
+    hideSimTyping();
+    simHistory.push({ role: 'assistant', content: reply });
+    addSimMessage('ai', reply);
+    isSimTyping = false;
+    document.getElementById('simSendBtn').disabled = false;
+    checkObjectives(reply);
+  } catch (err) {
+    hideSimTyping();
+    addSimMessage('ai', 'Good response! Keep going — what would you do next?');
+    isSimTyping = false;
+    document.getElementById('simSendBtn').disabled = false;
+  }
+}
+
+function checkObjectives(reply) {
+  currentScenario.objectives.forEach((obj, i) => {
+    const keywords = obj.toLowerCase().split(' ').filter(w => w.length > 4);
+    const replyLower = reply.toLowerCase();
+    const covered = keywords.some(kw => replyLower.includes(kw));
+    if (covered) {
+      const item = document.getElementById(`obj-${i}`);
+      const check = document.getElementById(`objCheck-${i}`);
+      if (item && !item.classList.contains('done')) {
+        item.classList.add('done');
+        check.textContent = '✓';
+      }
+    }
+  });
+}
+
+async function requestHint() {
+  addSimMessage('user', '💡 Can I get a hint?');
+  simHistory.push({ role: 'user', content: 'I need a hint on what to do next' });
+  showSimTyping();
+
+  try {
+    const response = await fetch(ANTHROPIC_FUNCTION_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json',    },
+      body: JSON.stringify({ model: 'claude-haiku-4-5', max_tokens: 300, system: `You are a ${user.career} instructor. Give a brief helpful hint without giving away the full answer. Reference ${user.state} requirements.`, messages: simHistory })
+    });
+    const data = await response.json();
+    const reply = data.content.map(c => c.text || '').join('');
+    hideSimTyping();
+    simHistory.push({ role: 'assistant', content: reply });
+    addSimMessage('ai', reply);
+  } catch (err) {
+    hideSimTyping();
+    addSimMessage('ai', `Think about the objectives listed on the right side — which ones have you covered so far?`);
+  }
+}
+
+async function endSimulation() {
+  showLoadingOverlay('Evaluating your performance...');
+  simHistory.push({ role: 'user', content: 'I am done with this simulation. Please evaluate my overall performance.' });
+
+  try {
+    const response = await fetch(ANTHROPIC_FUNCTION_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json',    },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514', max_tokens: 600,
+        system: `Evaluate the student's simulation performance. Be specific, encouraging, and educational. Format: Overall assessment, 2-3 things they did well, 1-2 things to improve, key takeaway for the exam.`,
+        messages: simHistory
+      })
+    });
+    const data = await response.json();
+    const feedback = data.content.map(c => c.text || '').join('');
+
+    // Save completion
+    if (!completedSimulations.includes(currentScenario.index)) {
+      completedSimulations.push(currentScenario.index);
+      localStorage.setItem('pis_completed_sims', JSON.stringify(completedSimulations));
+    }
+
+    const activity = JSON.parse(localStorage.getItem('pis_activity') || '[]');
+    activity.unshift({ type: 'simulation', title: `Simulation: ${currentScenario.title}`, date: new Date().toLocaleDateString() });
+    localStorage.setItem('pis_activity', JSON.stringify(activity.slice(0, 20)));
+
+    hideLoadingOverlay();
+    document.getElementById('resultIcon').textContent = '🎯';
+    document.getElementById('resultTitle').textContent = `${currentScenario.title} — Complete!`;
+    document.getElementById('resultSub').textContent = `Great work walking through this ${user.career} scenario. Here is your instructor feedback:`;
+    document.getElementById('resultFeedback').innerHTML = feedback.replace(/\n/g, '<br>');
+    showScreen('screenResults');
+  } catch (err) {
+    hideLoadingOverlay();
+    document.getElementById('resultIcon').textContent = '✓';
+    document.getElementById('resultTitle').textContent = 'Simulation Complete!';
+    document.getElementById('resultSub').textContent = 'You completed the simulation. Practice more scenarios to build confidence.';
+    document.getElementById('resultFeedback').textContent = 'Keep practicing these scenarios — the more comfortable you are with real-world situations, the better you will perform on your exam.';
+    showScreen('screenResults');
+  }
+}
+
+function addSimMessage(role, content) {
+  const container = document.getElementById('simMessages');
+  const div = document.createElement('div');
+  div.className = `sim-msg ${role === 'user' ? 'user-msg' : ''}`;
+
+  const label = role === 'ai' ? `<div class="sim-label">🎯 Instructor</div>` : `<div class="sim-label user-lbl">You</div>`;
+  const bubble = `<div class="sim-bubble ${role === 'user' ? 'user-b' : ''}">${content.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/✅/g, '<span class="feedback-good">✅</span>').replace(/💡/g, '<span class="feedback-improve">💡</span>')}</div>`;
+
+  div.innerHTML = label + bubble;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function showSimTyping() {
+  const container = document.getElementById('simMessages');
+  const div = document.createElement('div');
+  div.className = 'sim-msg';
+  div.id = 'simTyping';
+  div.innerHTML = `<div class="sim-label">🎯 Instructor</div><div class="sim-bubble"><div class="typing-dots"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function hideSimTyping() {
+  const el = document.getElementById('simTyping');
+  if (el) el.remove();
+}
+
+function showLoadingOverlay(msg) {
+  document.getElementById('loadingMsg').textContent = msg;
+  document.getElementById('loadingOverlay').className = 'loading-overlay visible';
+}
+
+function hideLoadingOverlay() {
+  document.getElementById('loadingOverlay').className = 'loading-overlay';
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function handleSimKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendSimMessage(); }
+}
+
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebarOverlay').classList.toggle('visible'); }
+function signOut() { if (confirm('Sign out?')) { localStorage.removeItem('pis_user'); window.location.href = 'index.html'; } }
+
+init();
+</script>
+</body>
+</html>

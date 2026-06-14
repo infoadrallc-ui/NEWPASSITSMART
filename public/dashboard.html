@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pass It Smart — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0A0F1E;
+    --navy2: #111827;
+    --electric: #3B82F6;
+    --bright: #60A5FA;
+    --gold: #F59E0B;
+    --green: #10B981;
+    --red: #EF4444;
+    --orange: #F97316;
+    --purple: #8B5CF6;
+    --paper: #F8FAFC;
+    --muted: #94A3B8;
+    --border: rgba(255,255,255,0.08);
+    --card: rgba(255,255,255,0.04);
+    --sidebar-w: 240px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--navy); font-family: 'DM Sans', sans-serif; color: var(--paper); min-height: 100vh; display: flex; overflow-x: hidden; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: var(--sidebar-w);
+    min-height: 100vh;
+    background: rgba(255,255,255,0.02);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0;
+    z-index: 50;
+    transition: transform 0.3s;
+  }
+
+  .sidebar-logo {
+    padding: 1.5rem 1.5rem 1rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--paper);
+    text-decoration: none;
+    border-bottom: 1px solid var(--border);
+    display: block;
+  }
+
+  .sidebar-logo span { color: var(--electric); }
+
+  .sidebar-user {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .user-name { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; margin-bottom: 0.2rem; }
+  .user-career { font-size: 0.75rem; color: var(--muted); }
+  .user-state { font-size: 0.72rem; color: var(--electric); margin-top: 0.15rem; }
+
+  .sidebar-nav { flex: 1; padding: 1rem 0; }
+
+  .nav-section-label {
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    padding: 0.5rem 1.5rem 0.25rem;
+    opacity: 0.6;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 1.5rem;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.88rem;
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+    cursor: pointer;
+  }
+
+  .nav-item:hover { color: var(--paper); background: rgba(255,255,255,0.03); }
+  .nav-item.active { color: var(--paper); background: rgba(59,130,246,0.08); border-left-color: var(--electric); }
+  .nav-item .nav-icon { font-size: 1rem; width: 20px; text-align: center; flex-shrink: 0; }
+  .nav-item .nav-badge { margin-left: auto; background: var(--electric); color: white; font-size: 0.65rem; padding: 0.1rem 0.45rem; border-radius: 10px; font-weight: 600; }
+  .nav-item .nav-lock { margin-left: auto; font-size: 0.75rem; opacity: 0.5; }
+
+  .sidebar-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .streak-display {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    color: var(--gold);
+    margin-bottom: 0.75rem;
+  }
+
+  .sign-out {
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.2s;
+    background: none;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    padding: 0;
+  }
+
+  .sign-out:hover { color: var(--red); }
+
+  /* MOBILE HEADER */
+  .mobile-header {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 60;
+    padding: 1rem 1.5rem;
+    background: rgba(10,15,30,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mobile-logo { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 800; }
+  .mobile-logo span { color: var(--electric); }
+
+  .menu-btn {
+    background: none;
+    border: none;
+    color: var(--paper);
+    font-size: 1.2rem;
+    cursor: pointer;
+  }
+
+  /* MAIN CONTENT */
+  .main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    padding: 2rem;
+    min-height: 100vh;
+  }
+
+  /* PAGE HEADER */
+  .page-header {
+    margin-bottom: 2rem;
+  }
+
+  .page-greeting {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 0.35rem;
+  }
+
+  .page-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  /* PROGRESS BANNER */
+  .progress-banner {
+    background: linear-gradient(135deg, rgba(59,130,246,0.12), rgba(139,92,246,0.08));
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 16px;
+    padding: 1.4rem 1.8rem;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .pb-left h3 { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .pb-left p { font-size: 0.82rem; color: var(--muted); font-weight: 300; }
+
+  .pb-progress {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .progress-track {
+    width: 180px;
+    height: 6px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--electric);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+
+  .progress-pct { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; color: var(--electric); }
+
+  /* STATS GRID */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.2rem;
+    transition: border-color 0.2s;
+  }
+
+  .stat-card:hover { border-color: rgba(59,130,246,0.3); }
+
+  .stat-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 0.5rem; }
+  .stat-value { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; line-height: 1; margin-bottom: 0.25rem; }
+  .stat-sub { font-size: 0.75rem; color: var(--muted); }
+  .stat-card.green .stat-value { color: var(--green); }
+  .stat-card.electric .stat-value { color: var(--electric); }
+  .stat-card.gold .stat-value { color: var(--gold); }
+  .stat-card.orange .stat-value { color: var(--orange); }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* STUDY PATH */
+  .study-path {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .path-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    cursor: pointer;
+    transition: all 0.25s;
+    text-decoration: none;
+    display: block;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .path-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--electric);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .path-card:hover { border-color: var(--electric); transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0,0,0,0.3); }
+  .path-card:hover::before { opacity: 1; }
+
+  .path-card.locked { opacity: 0.5; cursor: not-allowed; }
+  .path-card.locked:hover { transform: none; box-shadow: none; border-color: var(--border); }
+  .path-card.locked:hover::before { opacity: 0; }
+
+  .path-card.completed { border-color: rgba(16,185,129,0.3); }
+  .path-card.completed::before { background: var(--green); opacity: 1; }
+
+  .path-card.active-card { border-color: rgba(59,130,246,0.4); }
+  .path-card.active-card::before { opacity: 1; }
+
+  .path-icon { font-size: 1.8rem; margin-bottom: 0.75rem; }
+  .path-step { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 0.3rem; }
+  .path-name { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 0.35rem; }
+  .path-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.5; margin-bottom: 0.75rem; }
+
+  .path-status {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.72rem;
+    font-weight: 500;
+  }
+
+  .path-status.done { color: var(--green); }
+  .path-status.current { color: var(--electric); }
+  .path-status.locked-status { color: var(--muted); }
+
+  .path-progress {
+    height: 3px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+    margin-top: 0.75rem;
+    overflow: hidden;
+  }
+
+  .path-progress-fill {
+    height: 100%;
+    background: var(--electric);
+    border-radius: 2px;
+  }
+
+  /* QUICK ACTIONS */
+  .quick-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+
+  .qa-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: block;
+  }
+
+  .qa-btn:hover { border-color: var(--electric); background: rgba(59,130,246,0.06); transform: translateY(-2px); }
+  .qa-btn .qa-icon { font-size: 1.3rem; margin-bottom: 0.4rem; }
+  .qa-btn .qa-name { font-family: 'Syne', sans-serif; font-size: 0.82rem; font-weight: 700; color: var(--paper); }
+
+  /* RECENT ACTIVITY */
+  .activity-list { display: grid; gap: 0.6rem; }
+
+  .activity-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.9rem 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .activity-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .activity-icon.green { background: rgba(16,185,129,0.12); }
+  .activity-icon.blue { background: rgba(59,130,246,0.12); }
+  .activity-icon.gold { background: rgba(245,158,11,0.12); }
+
+  .activity-content { flex: 1; }
+  .activity-title { font-size: 0.85rem; font-weight: 500; margin-bottom: 0.1rem; }
+  .activity-sub { font-size: 0.75rem; color: var(--muted); }
+  .activity-score { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; }
+  .activity-score.good { color: var(--green); }
+  .activity-score.ok { color: var(--gold); }
+  .activity-score.bad { color: var(--red); }
+
+  /* TWO COLUMN */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+  @media (max-width: 800px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* WEAK SPOTS */
+  .weak-list { display: grid; gap: 0.6rem; }
+
+  .weak-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.9rem 1.1rem;
+  }
+
+  .weak-item-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+  .weak-topic { font-size: 0.85rem; font-weight: 500; }
+  .weak-score { font-size: 0.78rem; color: var(--red); font-weight: 500; }
+
+  .weak-bar { height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden; }
+  .weak-bar-fill { height: 100%; background: var(--red); border-radius: 2px; }
+
+  .drill-btn {
+    margin-top: 0.6rem;
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 6px;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.72rem;
+    color: #FCA5A5;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .drill-btn:hover { background: rgba(239,68,68,0.2); }
+
+  /* DAILY CHALLENGE */
+  .daily-challenge {
+    background: linear-gradient(135deg, rgba(245,158,11,0.1), rgba(239,68,68,0.06));
+    border: 1px solid rgba(245,158,11,0.25);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .dc-left h3 { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 0.25rem; color: var(--gold); }
+  .dc-left p { font-size: 0.82rem; color: var(--muted); font-weight: 300; }
+
+  .dc-btn {
+    background: var(--gold);
+    color: var(--navy);
+    padding: 0.65rem 1.4rem;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .dc-btn:hover { background: #FBBF24; transform: translateY(-1px); }
+  .dc-btn.done { background: var(--green); color: white; cursor: default; }
+  .dc-btn.done:hover { transform: none; }
+
+  /* OVERLAY for mobile */
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 40;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-overlay.visible { display: block; }
+    .mobile-header { display: flex; }
+    .main { margin-left: 0; padding: 5rem 1rem 2rem; }
+    .two-col { grid-template-columns: 1fr; }
+  }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  .fade-up { animation: fadeUp 0.5s ease both; }
+</style>
+</head>
+<body>
+
+<!-- MOBILE HEADER -->
+<div class="mobile-header">
+  <div class="mobile-logo">Pass It <span>Smart</span></div>
+  <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+</div>
+
+<!-- SIDEBAR OVERLAY -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <a href="index.html" class="sidebar-logo">Pass It <span>Smart</span></a>
+
+  <div class="sidebar-user">
+    <div class="user-name" id="sidebarName">Loading...</div>
+    <div class="user-career" id="sidebarCareer">—</div>
+    <div class="user-state" id="sidebarState">—</div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <a class="nav-item active" href="dashboard.html">
+      <span class="nav-icon">🏠</span> Dashboard
+    </a>
+
+    <div class="nav-section-label">Study Path</div>
+    <a class="nav-item" href="study.html">
+      <span class="nav-icon">📚</span> Study Guides
+    </a>
+    <a class="nav-item" href="tutor.html">
+      <span class="nav-icon">🤖</span> AI Tutor
+    </a>
+    <a class="nav-item" href="simulation.html">
+      <span class="nav-icon">🎯</span> Simulations
+    </a>
+    <a class="nav-item" href="practice.html">
+      <span class="nav-icon">❓</span> Practice Questions
+    </a>
+
+    <div class="nav-section-label">Exam</div>
+    <a class="nav-item" href="exam.html" id="examNavItem">
+      <span class="nav-icon">⏱️</span> Exam Simulation
+      <span class="nav-lock" id="examLock">🔒</span>
+    </a>
+
+    <div class="nav-section-label">More</div>
+    <a class="nav-item" href="practice.html?mode=daily">
+      <span class="nav-icon">⚡</span> Daily Challenge
+      <span class="nav-badge" id="dailyBadge">!</span>
+    </a>
+    <a class="nav-item" href="practice.html?mode=weakspots">
+      <span class="nav-icon">🎯</span> Weak Spots
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="streak-display">
+      🔥 <span id="streakCount">0</span> day streak
+    </div>
+    <button class="sign-out" onclick="signOut()">Sign Out</button>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <div class="page-header fade-up">
+    <div class="page-greeting" id="pageGreeting">Good morning</div>
+    <div class="page-title" id="pageTitle">Welcome back!</div>
+  </div>
+
+  <!-- PROGRESS BANNER -->
+  <div class="progress-banner fade-up">
+    <div class="pb-left">
+      <h3 id="bannerTitle">Start Your Study Journey</h3>
+      <p id="bannerDesc">Complete the study guides to unlock practice questions and the exam simulation.</p>
+    </div>
+    <div class="pb-progress">
+      <div class="progress-track">
+        <div class="progress-fill" id="overallProgress" style="width:0%"></div>
+      </div>
+      <div class="progress-pct" id="progressPct">0%</div>
+    </div>
+  </div>
+
+  <!-- DAILY CHALLENGE -->
+  <div class="daily-challenge fade-up">
+    <div class="dc-left">
+      <h3>⚡ Daily Challenge</h3>
+      <p>5 questions every day keeps the exam jitters away. Builds your streak.</p>
+    </div>
+    <a href="practice.html?mode=daily" class="dc-btn" id="dailyBtn">Start Today's Challenge →</a>
+  </div>
+
+  <!-- STATS -->
+  <div class="section-title fade-up">📊 Your Stats</div>
+  <div class="stats-grid fade-up">
+    <div class="stat-card electric">
+      <div class="stat-label">Questions Answered</div>
+      <div class="stat-value" id="statQuestions">0</div>
+      <div class="stat-sub">total practice</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Average Score</div>
+      <div class="stat-value" id="statAverage">—</div>
+      <div class="stat-sub">across all sessions</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="stat-label">Study Streak</div>
+      <div class="stat-value" id="statStreak">0</div>
+      <div class="stat-sub">days in a row 🔥</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-label">Chapters Done</div>
+      <div class="stat-value" id="statChapters">0/8</div>
+      <div class="stat-sub">study guide progress</div>
+    </div>
+  </div>
+
+  <!-- STUDY PATH -->
+  <div class="section-title fade-up">🗺️ Your Study Path</div>
+  <div class="study-path fade-up">
+
+    <a href="study.html" class="path-card active-card" id="pathStudy">
+      <div class="path-icon">📚</div>
+      <div class="path-step">Step 1</div>
+      <div class="path-name">Study Guides</div>
+      <div class="path-desc">Read through all chapters covering your exam topics — state specific content.</div>
+      <div class="path-status current" id="studyStatus">● Start Here</div>
+      <div class="path-progress"><div class="path-progress-fill" id="studyProgressFill" style="width:0%"></div></div>
+    </a>
+
+    <a href="tutor.html" class="path-card" id="pathTutor">
+      <div class="path-icon">🤖</div>
+      <div class="path-step">Step 2</div>
+      <div class="path-name">AI Tutor</div>
+      <div class="path-desc">Ask the AI anything about your exam topics. Get explained like a real tutor.</div>
+      <div class="path-status current">● Always Available</div>
+    </a>
+
+    <a href="simulation.html" class="path-card" id="pathSim">
+      <div class="path-icon">🎯</div>
+      <div class="path-step">Step 3</div>
+      <div class="path-name">Task Simulations</div>
+      <div class="path-desc">Walk through real-world scenarios. The AI coaches you through each one.</div>
+      <div class="path-status current">● Available Now</div>
+    </a>
+
+    <a href="practice.html" class="path-card" id="pathPractice">
+      <div class="path-icon">❓</div>
+      <div class="path-step">Step 4</div>
+      <div class="path-name">Practice Questions</div>
+      <div class="path-desc">Easy, Medium, and Hard questions — topic by topic — fresh every session.</div>
+      <div class="path-status current">● Available Now</div>
+    </a>
+
+    <a href="exam.html" class="path-card" id="pathExam">
+      <div class="path-icon">⏱️</div>
+      <div class="path-step">Step 5</div>
+      <div class="path-name">Exam Simulation</div>
+      <div class="path-desc">100 questions. Timed. Just like the real thing. Take when you feel ready.</div>
+      <div class="path-status current" id="examStatus">● Available When Ready</div>
+    </a>
+
+  </div>
+
+  <!-- QUICK ACTIONS -->
+  <div class="section-title fade-up">⚡ Quick Start</div>
+  <div class="quick-actions fade-up">
+    <a href="study.html" class="qa-btn">
+      <div class="qa-icon">📖</div>
+      <div class="qa-name">Study Guides</div>
+    </a>
+    <a href="tutor.html" class="qa-btn">
+      <div class="qa-icon">💬</div>
+      <div class="qa-name">Ask AI Tutor</div>
+    </a>
+    <a href="simulation.html" class="qa-btn">
+      <div class="qa-icon">🎯</div>
+      <div class="qa-name">Simulations</div>
+    </a>
+    <a href="practice.html" class="qa-btn">
+      <div class="qa-icon">❓</div>
+      <div class="qa-name">Practice Now</div>
+    </a>
+    <a href="practice.html?mode=weakspots" class="qa-btn">
+      <div class="qa-icon">🎯</div>
+      <div class="qa-name">Drill Weak Spots</div>
+    </a>
+    <a href="exam.html" class="qa-btn">
+      <div class="qa-icon">⏱️</div>
+      <div class="qa-name">Exam Simulation</div>
+    </a>
+  </div>
+
+  <!-- TWO COLUMN — Recent + Weak Spots -->
+  <div class="two-col fade-up">
+
+    <!-- Recent Activity -->
+    <div>
+      <div class="section-title">📈 Recent Activity</div>
+      <div class="activity-list" id="activityList">
+        <div class="activity-item">
+          <div class="activity-icon blue">👋</div>
+          <div class="activity-content">
+            <div class="activity-title">Welcome to Pass It Smart!</div>
+            <div class="activity-sub">Start with the Study Guides to begin your journey</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Weak Spots -->
+    <div>
+      <div class="section-title">⚠️ Weak Spots</div>
+      <div class="weak-list" id="weakList">
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.2rem;text-align:center;color:var(--muted);font-size:0.85rem;">
+          Complete some practice questions to see your weak spots here.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<script>
+// ============================================================
+// LOAD USER DATA
+// ============================================================
+function loadUserData() {
+  const raw = localStorage.getItem('pis_user');
+  if (!raw) {
+    window.location.href = 'signup.html';
+    return null;
+  }
+  return JSON.parse(raw);
+}
+
+function loadStats() {
+  const raw = localStorage.getItem('pis_stats');
+  if (!raw) return { questions: 0, sessions: [], streak: 0, chaptersCompleted: 0, totalChapters: 8, weakSpots: [], lastStudyDate: null };
+  return JSON.parse(raw);
+}
+
+function loadActivity() {
+  const raw = localStorage.getItem('pis_activity');
+  if (!raw) return [];
+  return JSON.parse(raw);
+}
+
+// ============================================================
+// INITIALIZE DASHBOARD
+// ============================================================
+function initDashboard() {
+  const user = loadUserData();
+  if (!user) return;
+
+  const stats = loadStats();
+
+  // Greeting
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('pageGreeting').textContent = greeting + ',';
+  document.getElementById('pageTitle').textContent = `${user.firstName || 'Welcome back'}! 👋`;
+
+  // Sidebar user info
+  document.getElementById('sidebarName').textContent = `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Student';
+  document.getElementById('sidebarCareer').textContent = user.career || '—';
+  document.getElementById('sidebarState').textContent = user.state || '—';
+  document.getElementById('streakCount').textContent = stats.streak || 0;
+
+  // Stats
+  document.getElementById('statQuestions').textContent = stats.questions || 0;
+  document.getElementById('statStreak').textContent = stats.streak || 0;
+  document.getElementById('statChapters').textContent = `${stats.chaptersCompleted || 0}/${stats.totalChapters || 8}`;
+
+  // Average score
+  if (stats.sessions && stats.sessions.length > 0) {
+    const avg = Math.round(stats.sessions.reduce((sum, s) => sum + s.score, 0) / stats.sessions.length);
+    document.getElementById('statAverage').textContent = avg + '%';
+  }
+
+  // Overall progress
+  const totalSteps = 5;
+  let completedSteps = 0;
+  if (stats.chaptersCompleted >= (stats.totalChapters || 8)) completedSteps++;
+  if (stats.questions >= 50) completedSteps++;
+  const pct = Math.round((completedSteps / totalSteps) * 100);
+  document.getElementById('overallProgress').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+
+  // Study guide progress
+  const studyPct = Math.round(((stats.chaptersCompleted || 0) / (stats.totalChapters || 8)) * 100);
+  document.getElementById('studyProgressFill').style.width = studyPct + '%';
+
+  // Banner
+  if (stats.chaptersCompleted === 0) {
+    document.getElementById('bannerTitle').textContent = 'Start Your Study Journey';
+    document.getElementById('bannerDesc').textContent = `Begin with the Study Guides for ${user.career || 'your career'} in ${user.state || 'your state'}.`;
+  } else if (stats.questions === 0) {
+    document.getElementById('bannerTitle').textContent = 'Study Guides Complete — Start Practicing!';
+    document.getElementById('bannerDesc').textContent = 'Great work reading through the material. Now test your knowledge with practice questions.';
+  } else {
+    document.getElementById('bannerTitle').textContent = `Keep Going — You Are ${pct}% Through Your Prep`;
+    document.getElementById('bannerDesc').textContent = `${stats.questions} questions answered. Keep building that momentum.`;
+  }
+
+  // Daily challenge
+  const today = new Date().toDateString();
+  const lastDaily = localStorage.getItem('pis_daily_done');
+  if (lastDaily === today) {
+    document.getElementById('dailyBtn').textContent = '✓ Done for Today';
+    document.getElementById('dailyBtn').className = 'dc-btn done';
+    document.getElementById('dailyBadge').style.display = 'none';
+  }
+
+  // Recent activity
+  const activity = loadActivity();
+  if (activity.length > 0) {
+    const list = document.getElementById('activityList');
+    list.innerHTML = '';
+    activity.slice(0, 5).forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'activity-item';
+      const scoreClass = item.score >= 80 ? 'good' : item.score >= 60 ? 'ok' : 'bad';
+      const iconBg = item.type === 'practice' ? 'blue' : item.type === 'exam' ? 'gold' : 'green';
+      const icon = item.type === 'practice' ? '❓' : item.type === 'exam' ? '⏱️' : '📚';
+      div.innerHTML = `
+        <div class="activity-icon ${iconBg}">${icon}</div>
+        <div class="activity-content">
+          <div class="activity-title">${item.title}</div>
+          <div class="activity-sub">${item.date}</div>
+        </div>
+        ${item.score !== undefined ? `<div class="activity-score ${scoreClass}">${item.score}%</div>` : ''}
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  // Weak spots
+  if (stats.weakSpots && stats.weakSpots.length > 0) {
+    const weakList = document.getElementById('weakList');
+    weakList.innerHTML = '';
+    stats.weakSpots.slice(0, 3).forEach(ws => {
+      const div = document.createElement('div');
+      div.className = 'weak-item';
+      div.innerHTML = `
+        <div class="weak-item-header">
+          <div class="weak-topic">${ws.topic}</div>
+          <div class="weak-score">${ws.score}% correct</div>
+        </div>
+        <div class="weak-bar"><div class="weak-bar-fill" style="width:${ws.score}%"></div></div>
+        <button class="drill-btn" onclick="window.location.href='practice.html?topic=${encodeURIComponent(ws.topic)}'">Drill This Topic →</button>
+      `;
+      weakList.appendChild(div);
+    });
+  }
+}
+
+// ============================================================
+// SIDEBAR TOGGLE
+// ============================================================
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  sidebar.classList.toggle('open');
+  overlay.classList.toggle('visible');
+}
+
+// ============================================================
+// SIGN OUT
+// ============================================================
+function signOut() {
+  if (confirm('Are you sure you want to sign out?')) {
+    localStorage.removeItem('pis_user');
+    window.location.href = 'index.html';
+  }
+}
+
+// ============================================================
+// INIT
+// ============================================================
+initDashboard();
+</script>
+</body>
+</html>

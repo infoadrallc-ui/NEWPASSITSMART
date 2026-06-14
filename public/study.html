@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pass It Smart — Curriculum</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0A0F1E;
+    --electric: #3B82F6;
+    --bright: #60A5FA;
+    --gold: #F59E0B;
+    --green: #10B981;
+    --red: #EF4444;
+    --purple: #8B5CF6;
+    --paper: #F8FAFC;
+    --muted: #94A3B8;
+    --border: rgba(255,255,255,0.08);
+    --card: rgba(255,255,255,0.04);
+    --sidebar-w: 240px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--navy); font-family: 'DM Sans', sans-serif; color: var(--paper); min-height: 100vh; display: flex; }
+
+  /* SIDEBAR */
+  .sidebar { width: var(--sidebar-w); min-height: 100vh; background: rgba(255,255,255,0.02); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; z-index: 50; transition: transform 0.3s; }
+  .sidebar-logo { padding: 1.5rem 1.5rem 1rem; font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 800; color: var(--paper); text-decoration: none; border-bottom: 1px solid var(--border); display: block; }
+  .sidebar-logo span { color: var(--electric); }
+  .sidebar-user { padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); }
+  .user-name { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; margin-bottom: 0.2rem; }
+  .user-career { font-size: 0.75rem; color: var(--muted); }
+  .user-state { font-size: 0.72rem; color: var(--electric); margin-top: 0.15rem; }
+  .sidebar-nav { flex: 1; padding: 1rem 0; overflow-y: auto; }
+  .nav-section-label { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--muted); padding: 0.5rem 1.5rem 0.25rem; opacity: 0.6; }
+  .nav-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 1.5rem; color: var(--muted); text-decoration: none; font-size: 0.88rem; transition: all 0.2s; border-left: 3px solid transparent; cursor: pointer; }
+  .nav-item:hover { color: var(--paper); background: rgba(255,255,255,0.03); }
+  .nav-item.active { color: var(--paper); background: rgba(59,130,246,0.08); border-left-color: var(--electric); }
+  .nav-item .nav-icon { font-size: 1rem; width: 20px; text-align: center; flex-shrink: 0; }
+  .sidebar-footer { padding: 1rem 1.5rem; border-top: 1px solid var(--border); }
+  .streak-display { display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: var(--gold); margin-bottom: 0.75rem; }
+  .sign-out { font-size: 0.78rem; color: var(--muted); cursor: pointer; transition: color 0.2s; background: none; border: none; font-family: 'DM Sans', sans-serif; padding: 0; }
+  .sign-out:hover { color: var(--red); }
+  .mobile-header { display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 60; padding: 1rem 1.5rem; background: rgba(10,15,30,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); align-items: center; justify-content: space-between; }
+  .mobile-logo { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 800; }
+  .mobile-logo span { color: var(--electric); }
+  .menu-btn { background: none; border: none; color: var(--paper); font-size: 1.2rem; cursor: pointer; }
+  .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 40; }
+
+  /* MAIN */
+  .main { margin-left: var(--sidebar-w); flex: 1; padding: 2rem; min-height: 100vh; }
+
+  /* PAGE HEADER */
+  .page-header { margin-bottom: 2rem; }
+  .page-title { font-family: 'Syne', sans-serif; font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 800; letter-spacing: -0.02em; }
+  .page-sub { color: var(--muted); font-size: 0.88rem; margin-top: 0.35rem; font-weight: 300; }
+
+  /* PROGRESS BANNER */
+  .progress-banner { background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(139,92,246,0.06)); border: 1px solid rgba(59,130,246,0.2); border-radius: 16px; padding: 1.3rem 1.8rem; margin-bottom: 2rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+  .pb-title { font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700; margin-bottom: 0.2rem; }
+  .pb-sub { font-size: 0.8rem; color: var(--muted); font-weight: 300; }
+  .pb-right { display: flex; align-items: center; gap: 1rem; }
+  .pb-bar { width: 160px; height: 6px; background: rgba(255,255,255,0.07); border-radius: 4px; overflow: hidden; }
+  .pb-fill { height: 100%; background: var(--electric); border-radius: 4px; transition: width 0.5s ease; }
+  .pb-pct { font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 800; color: var(--electric); }
+
+  /* DIFFICULTY SELECTOR */
+  .diff-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 2rem; flex-wrap: wrap; }
+  .diff-label { font-size: 0.78rem; color: var(--muted); }
+  .diff-btn { background: rgba(255,255,255,0.04); border: 1.5px solid var(--border); border-radius: 8px; padding: 0.4rem 1rem; font-family: 'DM Sans', sans-serif; font-size: 0.8rem; color: var(--muted); cursor: pointer; transition: all 0.2s; }
+  .diff-btn:hover { border-color: var(--electric); color: var(--paper); }
+  .diff-btn.active-easy { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.4); color: #34D399; }
+  .diff-btn.active-medium { background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.4); color: var(--gold); }
+  .diff-btn.active-hard { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.35); color: var(--red); }
+
+  /* MODULE SECTION */
+  .module-section { margin-bottom: 2rem; }
+  .module-header { display: flex; align-items: center; gap: 1rem; padding: 1.1rem 1.4rem; border-radius: 14px; cursor: pointer; border: 1px solid var(--border); background: rgba(255,255,255,0.02); transition: all 0.2s; margin-bottom: 0; }
+  .module-header:hover { border-color: rgba(59,130,246,0.3); background: rgba(59,130,246,0.04); }
+  .module-header.open { border-radius: 14px 14px 0 0; border-color: rgba(59,130,246,0.25); background: rgba(59,130,246,0.06); margin-bottom: 0; border-bottom: none; }
+  .module-num { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-size: 0.85rem; font-weight: 800; flex-shrink: 0; }
+  .module-num.locked { background: rgba(255,255,255,0.05); color: var(--muted); }
+  .module-num.available { background: rgba(59,130,246,0.15); color: var(--electric); }
+  .module-num.in-progress { background: rgba(245,158,11,0.12); color: var(--gold); }
+  .module-num.completed { background: rgba(16,185,129,0.15); color: var(--green); }
+  .module-info { flex: 1; }
+  .module-title { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 0.2rem; }
+  .module-meta { font-size: 0.75rem; color: var(--muted); display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+  .module-status-badge { font-size: 0.68rem; padding: 0.15rem 0.55rem; border-radius: 10px; font-weight: 600; }
+  .badge-locked { background: rgba(255,255,255,0.05); color: var(--muted); }
+  .badge-available { background: rgba(59,130,246,0.1); color: var(--bright); }
+  .badge-in-progress { background: rgba(245,158,11,0.1); color: var(--gold); }
+  .badge-completed { background: rgba(16,185,129,0.1); color: var(--green); }
+  .module-chevron { font-size: 0.9rem; color: var(--muted); transition: transform 0.3s; flex-shrink: 0; }
+  .module-header.open .module-chevron { transform: rotate(180deg); }
+
+  /* LESSONS LIST (inside module) */
+  .lessons-list { border: 1px solid rgba(59,130,246,0.2); border-top: none; border-radius: 0 0 14px 14px; background: rgba(59,130,246,0.02); overflow: hidden; display: none; }
+  .lessons-list.open { display: block; animation: fadeDown 0.25s ease; }
+  @keyframes fadeDown { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+
+  .lesson-row { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.4rem; border-bottom: 1px solid var(--border); transition: background 0.2s; cursor: pointer; text-decoration: none; color: inherit; }
+  .lesson-row:last-child { border-bottom: none; }
+  .lesson-row:hover:not(.locked-row) { background: rgba(255,255,255,0.03); }
+  .lesson-row.locked-row { cursor: not-allowed; opacity: 0.55; }
+  .lesson-row.completed-row { background: rgba(16,185,129,0.02); }
+  .lesson-icon { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; flex-shrink: 0; }
+  .lesson-icon.done { background: rgba(16,185,129,0.15); }
+  .lesson-icon.current { background: rgba(59,130,246,0.15); }
+  .lesson-icon.locked { background: rgba(255,255,255,0.04); }
+  .lesson-name { flex: 1; font-size: 0.88rem; font-weight: 400; }
+  .lesson-row.completed-row .lesson-name { color: var(--muted); }
+  .lesson-badge { font-size: 0.68rem; padding: 0.15rem 0.55rem; border-radius: 8px; font-weight: 600; flex-shrink: 0; }
+  .lb-done { background: rgba(16,185,129,0.1); color: var(--green); }
+  .lb-start { background: rgba(59,130,246,0.1); color: var(--bright); }
+  .lb-locked { background: rgba(255,255,255,0.04); color: var(--muted); }
+
+  /* QUIZ ROW (end of module) */
+  .quiz-row { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.4rem; background: rgba(245,158,11,0.04); border-top: 1px solid rgba(245,158,11,0.15); cursor: pointer; transition: background 0.2s; }
+  .quiz-row:hover:not(.locked-row) { background: rgba(245,158,11,0.08); }
+  .quiz-row-icon { width: 30px; height: 30px; border-radius: 8px; background: rgba(245,158,11,0.1); display: flex; align-items: center; justify-content: center; font-size: 0.85rem; flex-shrink: 0; }
+  .quiz-row-name { flex: 1; font-size: 0.88rem; font-weight: 600; color: var(--gold); }
+  .quiz-row.completed-row .quiz-row-name { color: var(--green); }
+
+  /* MODULE PROGRESS BAR inside header */
+  .module-prog-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 0.3rem; flex-shrink: 0; }
+  .module-prog-bar { width: 80px; height: 4px; background: rgba(255,255,255,0.07); border-radius: 3px; overflow: hidden; }
+  .module-prog-fill { height: 100%; border-radius: 3px; transition: width 0.4s; }
+  .module-prog-text { font-size: 0.68rem; color: var(--muted); }
+
+  @keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+
+  @media (max-width: 768px) {
+    .main { margin-left: 0; padding: 1.2rem; padding-top: 5rem; }
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); box-shadow: 4px 0 30px rgba(0,0,0,0.5); }
+    .sidebar-overlay.visible { display: block; }
+    .mobile-header { display: flex; }
+    .pb-bar { width: 100px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- MOBILE HEADER -->
+<div class="mobile-header">
+  <div class="mobile-logo">Pass It <span>Smart</span></div>
+  <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+</div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <a href="dashboard.html" class="sidebar-logo">Pass It <span>Smart</span></a>
+  <div class="sidebar-user">
+    <div class="user-name" id="sidebarName">Loading...</div>
+    <div class="user-career" id="sidebarCareer">—</div>
+    <div class="user-state" id="sidebarState">—</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Learn</div>
+    <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span> Dashboard</a>
+    <a href="study.html" class="nav-item active"><span class="nav-icon">📖</span> Curriculum</a>
+    <a href="tutor.html" class="nav-item"><span class="nav-icon">💬</span> AI Tutor</a>
+    <div class="nav-section-label">Practice</div>
+    <a href="practice.html" class="nav-item"><span class="nav-icon">❓</span> Practice Questions</a>
+    <a href="simulation.html" class="nav-item"><span class="nav-icon">🎯</span> Simulations</a>
+    <a href="exam.html" class="nav-item"><span class="nav-icon">⏱️</span> Exam Simulation</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="streak-display">🔥 <span id="streakCount">0</span> day streak</div>
+    <button class="sign-out" onclick="signOut()">Sign Out</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <div class="page-header">
+    <div class="page-title">📖 Your Curriculum</div>
+    <div class="page-sub" id="pageSub">Loading your course...</div>
+  </div>
+
+  <div class="progress-banner">
+    <div>
+      <div class="pb-title" id="bannerTitle">Start Learning</div>
+      <div class="pb-sub" id="bannerSub">Complete lessons in order to unlock the next.</div>
+    </div>
+    <div class="pb-right">
+      <div class="pb-bar"><div class="pb-fill" id="overallFill" style="width:0%"></div></div>
+      <div class="pb-pct" id="overallPct">0%</div>
+    </div>
+  </div>
+
+  <div class="diff-row">
+    <span class="diff-label">Learning Difficulty:</span>
+    <button class="diff-btn" id="diffEasy" onclick="setDifficulty('easy')">Easy</button>
+    <button class="diff-btn" id="diffMedium" onclick="setDifficulty('medium')">Medium</button>
+    <button class="diff-btn" id="diffHard" onclick="setDifficulty('hard')">Hard</button>
+  </div>
+
+  <div id="modulesContainer">
+    <!-- Modules injected by JS -->
+  </div>
+
+</main>
+
+<script>
+// ============================================================
+// CURRICULUM DATA
+// ============================================================
+const CURRICULA = {
+  'Electrician': [
+    {
+      title: 'Electrical Fundamentals',
+      lessons: ['What Is Electricity?', 'Voltage', 'Current (Amperage)', 'Resistance', "Ohm's Law"],
+      lessonIds: ['electrician-m1-l1','electrician-m1-l2','electrician-m1-l3','electrician-m1-l4','electrician-m1-l5']
+    },
+    {
+      title: 'Circuits & Wiring',
+      lessons: ['Series Circuits', 'Parallel Circuits', 'Series-Parallel Circuits', 'Wire Types & Gauges', 'Circuit Protection'],
+      lessonIds: ['electrician-m2-l1','electrician-m2-l2','electrician-m2-l3','electrician-m2-l4','electrician-m2-l5']
+    },
+    {
+      title: 'The National Electrical Code (NEC)',
+      lessons: ['NEC Overview & Purpose', 'Article 100: Definitions', 'Article 210: Branch Circuits', 'Article 220: Load Calculations', 'Article 250: Grounding & Bonding'],
+      lessonIds: ['electrician-m3-l1','electrician-m3-l2','electrician-m3-l3','electrician-m3-l4','electrician-m3-l5']
+    },
+    {
+      title: 'Electrical Systems & Panels',
+      lessons: ['Service Entrances', 'Panelboards & Breakers', 'Overcurrent Protection', 'GFCI & AFCI Protection', 'Load Calculations in Practice'],
+      lessonIds: ['electrician-m4-l1','electrician-m4-l2','electrician-m4-l3','electrician-m4-l4','electrician-m4-l5']
+    },
+    {
+      title: 'Motors & Controls',
+      lessons: ['Motor Types & Operation', 'Motor Circuits & Protection', 'Motor Starters & Controllers', 'Variable Frequency Drives', 'Motor Troubleshooting'],
+      lessonIds: ['electrician-m5-l1','electrician-m5-l2','electrician-m5-l3','electrician-m5-l4','electrician-m5-l5']
+    },
+    {
+      title: 'Exam Prep & State Laws',
+      lessons: ['State Licensing Laws', 'Permit & Inspection Process', 'Safety & OSHA Requirements', 'Common Exam Topics', 'Practice Exam Strategies'],
+      lessonIds: ['electrician-m6-l1','electrician-m6-l2','electrician-m6-l3','electrician-m6-l4','electrician-m6-l5']
+    }
+  ],
+  'HVAC': [
+    {
+      title: 'HVAC Fundamentals',
+      lessons: ['How HVAC Systems Work', 'Heat Transfer Principles', 'Refrigeration Cycle', 'Psychrometrics Basics', 'System Components Overview'],
+      lessonIds: ['hvac-m1-l1','hvac-m1-l2','hvac-m1-l3','hvac-m1-l4','hvac-m1-l5']
+    },
+    {
+      title: 'Refrigerants & EPA 608',
+      lessons: ['Refrigerant Types', 'EPA Section 608 Overview', 'Refrigerant Handling', 'Recovery & Recycling', 'Certification Requirements'],
+      lessonIds: ['hvac-m2-l1','hvac-m2-l2','hvac-m2-l3','hvac-m2-l4','hvac-m2-l5']
+    },
+    {
+      title: 'Electrical Systems for HVAC',
+      lessons: ['HVAC Electrical Basics', 'Controls & Thermostats', 'Motors & Compressors', 'Safety Controls', 'Electrical Troubleshooting'],
+      lessonIds: ['hvac-m3-l1','hvac-m3-l2','hvac-m3-l3','hvac-m3-l4','hvac-m3-l5']
+    },
+    {
+      title: 'Installation & Service',
+      lessons: ['System Installation Process', 'Ductwork & Airflow', 'Load Calculations', 'System Charging', 'Preventive Maintenance'],
+      lessonIds: ['hvac-m4-l1','hvac-m4-l2','hvac-m4-l3','hvac-m4-l4','hvac-m4-l5']
+    },
+    {
+      title: 'Troubleshooting & Diagnostics',
+      lessons: ['Diagnostic Process', 'Cooling System Problems', 'Heating System Problems', 'Airflow Issues', 'Refrigerant Leak Detection'],
+      lessonIds: ['hvac-m5-l1','hvac-m5-l2','hvac-m5-l3','hvac-m5-l4','hvac-m5-l5']
+    },
+    {
+      title: 'State Licensing & Codes',
+      lessons: ['State Licensing Requirements', 'Mechanical Codes Overview', 'Permits & Inspections', 'Safety Regulations', 'Exam Preparation'],
+      lessonIds: ['hvac-m6-l1','hvac-m6-l2','hvac-m6-l3','hvac-m6-l4','hvac-m6-l5']
+    }
+  ],
+  'Plumbing': [
+    {
+      title: 'Plumbing Fundamentals',
+      lessons: ['Water Supply Systems', 'Drain, Waste & Vent (DWV)', 'Pipe Materials & Fittings', 'Water Pressure & Flow', 'Basic Plumbing Math'],
+      lessonIds: ['plumbing-m1-l1','plumbing-m1-l2','plumbing-m1-l3','plumbing-m1-l4','plumbing-m1-l5']
+    },
+    {
+      title: 'Fixtures & Appliances',
+      lessons: ['Toilets & Urinals', 'Sinks & Lavatories', 'Water Heaters', 'Bathtubs & Showers', 'Commercial Fixtures'],
+      lessonIds: ['plumbing-m2-l1','plumbing-m2-l2','plumbing-m2-l3','plumbing-m2-l4','plumbing-m2-l5']
+    },
+    {
+      title: 'Codes & Standards',
+      lessons: ['Uniform Plumbing Code', 'International Plumbing Code', 'Fixture Units & Sizing', 'Venting Requirements', 'Trap Requirements'],
+      lessonIds: ['plumbing-m3-l1','plumbing-m3-l2','plumbing-m3-l3','plumbing-m3-l4','plumbing-m3-l5']
+    },
+    {
+      title: 'Installation Practices',
+      lessons: ['Rough-In Plumbing', 'Pipe Joining Methods', 'Testing & Inspection', 'Backflow Prevention', 'Cross-Connection Control'],
+      lessonIds: ['plumbing-m4-l1','plumbing-m4-l2','plumbing-m4-l3','plumbing-m4-l4','plumbing-m4-l5']
+    },
+    {
+      title: 'State Licensing',
+      lessons: ['State Plumbing Laws', 'Permits & Inspections', 'Business & Law', 'Safety Requirements', 'Exam Strategies'],
+      lessonIds: ['plumbing-m5-l1','plumbing-m5-l2','plumbing-m5-l3','plumbing-m5-l4','plumbing-m5-l5']
+    }
+  ],
+  'Real Estate': [
+    {
+      title: 'Property Ownership & Rights',
+      lessons: ['Types of Property', 'Ownership Interests', 'Encumbrances & Liens', 'Easements & Rights of Way', 'Government Powers'],
+      lessonIds: ['realestate-m1-l1','realestate-m1-l2','realestate-m1-l3','realestate-m1-l4','realestate-m1-l5']
+    },
+    {
+      title: 'Contracts & Agency',
+      lessons: ['Contract Essentials', 'Purchase Agreements', 'Agency Relationships', 'Disclosure Requirements', 'Listing Agreements'],
+      lessonIds: ['realestate-m2-l1','realestate-m2-l2','realestate-m2-l3','realestate-m2-l4','realestate-m2-l5']
+    },
+    {
+      title: 'Financing',
+      lessons: ['Mortgage Basics', 'Loan Types', 'Qualifying for Loans', 'Truth in Lending', 'Closing Costs'],
+      lessonIds: ['realestate-m3-l1','realestate-m3-l2','realestate-m3-l3','realestate-m3-l4','realestate-m3-l5']
+    },
+    {
+      title: 'Valuation & Appraisal',
+      lessons: ['Value & Market Principles', 'Comparable Sales (CMA)', 'Cost Approach', 'Income Approach', 'Appraisal Process'],
+      lessonIds: ['realestate-m4-l1','realestate-m4-l2','realestate-m4-l3','realestate-m4-l4','realestate-m4-l5']
+    },
+    {
+      title: 'Laws & Ethics',
+      lessons: ['Fair Housing Laws', 'Anti-Discrimination Rules', 'License Laws', 'State-Specific Regulations', 'Professional Ethics'],
+      lessonIds: ['realestate-m5-l1','realestate-m5-l2','realestate-m5-l3','realestate-m5-l4','realestate-m5-l5']
+    },
+    {
+      title: 'Closing & Transactions',
+      lessons: ['The Closing Process', 'Title & Title Insurance', 'Settlement Statements', 'Deeds & Recording', 'Exam Prep Strategies'],
+      lessonIds: ['realestate-m6-l1','realestate-m6-l2','realestate-m6-l3','realestate-m6-l4','realestate-m6-l5']
+    }
+  ],
+  'Insurance': [
+    {
+      title: 'Insurance Fundamentals',
+      lessons: ['What Is Insurance?', 'Insurable Interest', 'Risk & Underwriting', 'The Policy Contract', 'Types of Insurers'],
+      lessonIds: ['insurance-m1-l1','insurance-m1-l2','insurance-m1-l3','insurance-m1-l4','insurance-m1-l5']
+    },
+    {
+      title: 'Life Insurance',
+      lessons: ['Term Life Insurance', 'Whole Life Insurance', 'Universal Life Insurance', 'Policy Provisions', 'Beneficiaries & Claims'],
+      lessonIds: ['insurance-m2-l1','insurance-m2-l2','insurance-m2-l3','insurance-m2-l4','insurance-m2-l5']
+    },
+    {
+      title: 'Health Insurance',
+      lessons: ['Health Insurance Basics', 'Major Medical Coverage', 'Medicare & Medicaid', 'Disability Income', 'Long-Term Care'],
+      lessonIds: ['insurance-m3-l1','insurance-m3-l2','insurance-m3-l3','insurance-m3-l4','insurance-m3-l5']
+    },
+    {
+      title: 'Property & Casualty',
+      lessons: ['Homeowners Insurance', 'Auto Insurance', 'Commercial Lines', 'Liability Coverage', 'Claims Process'],
+      lessonIds: ['insurance-m4-l1','insurance-m4-l2','insurance-m4-l3','insurance-m4-l4','insurance-m4-l5']
+    },
+    {
+      title: 'State Laws & Ethics',
+      lessons: ['State Insurance Regulations', 'Unfair Trade Practices', 'Agent Duties & Ethics', 'Licensing Requirements', 'Exam Preparation'],
+      lessonIds: ['insurance-m5-l1','insurance-m5-l2','insurance-m5-l3','insurance-m5-l4','insurance-m5-l5']
+    }
+  ]
+};
+
+// ============================================================
+// STATE
+// ============================================================
+let user = null;
+let stats = null;
+let curriculum = [];
+let completedLessons = [];
+let completedQuizzes = [];
+let currentDifficulty = 'medium';
+
+// ============================================================
+// INIT
+// ============================================================
+function init() {
+  const raw = localStorage.getItem('pis_user');
+  if (!raw) { window.location.href = 'signup.html'; return; }
+  user = JSON.parse(raw);
+
+  const statsRaw = localStorage.getItem('pis_stats');
+  stats = statsRaw ? JSON.parse(statsRaw) : { completedLessons:[], completedQuizzes:[], chaptersCompleted:0, sessions:[], streak:0, weakSpots:[] };
+  completedLessons = stats.completedLessons || [];
+  completedQuizzes = stats.completedQuizzes || [];
+  currentDifficulty = user.difficulty || 'medium';
+
+  document.getElementById('sidebarName').textContent = `${user.firstName||''} ${user.lastName||''}`.trim() || 'Student';
+  document.getElementById('sidebarCareer').textContent = user.career || '—';
+  document.getElementById('sidebarState').textContent = user.state || '—';
+  document.getElementById('streakCount').textContent = stats.streak || 0;
+  document.getElementById('pageSub').textContent = `${user.career || 'Your Trade'} — ${user.state || 'Your State'}`;
+
+  curriculum = CURRICULA[user.career] || CURRICULA['Electrician'];
+  setDifficultyUI(currentDifficulty);
+  renderModules();
+  updateProgress();
+}
+
+function setDifficulty(level) {
+  currentDifficulty = level;
+  user.difficulty = level;
+  localStorage.setItem('pis_user', JSON.stringify(user));
+  setDifficultyUI(level);
+}
+
+function setDifficultyUI(level) {
+  document.getElementById('diffEasy').className = 'diff-btn' + (level==='easy'?' active-easy':'');
+  document.getElementById('diffMedium').className = 'diff-btn' + (level==='medium'?' active-medium':'');
+  document.getElementById('diffHard').className = 'diff-btn' + (level==='hard'?' active-hard':'');
+}
+
+// ============================================================
+// RENDER MODULES
+// ============================================================
+function renderModules() {
+  const container = document.getElementById('modulesContainer');
+  container.innerHTML = '';
+
+  curriculum.forEach((module, mIdx) => {
+    const { status: moduleStatus, completedCount, totalCount } = getModuleStatus(mIdx);
+    const isOpen = mIdx === getFirstIncompleteModule();
+
+    const section = document.createElement('div');
+    section.className = 'module-section';
+    section.id = `module-${mIdx}`;
+
+    const progPct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+    const progColor = moduleStatus === 'completed' ? 'var(--green)' : moduleStatus === 'in-progress' ? 'var(--gold)' : 'var(--electric)';
+
+    const statusBadgeClass = {locked:'badge-locked',available:'badge-available','in-progress':'badge-in-progress',completed:'badge-completed'}[moduleStatus];
+    const statusBadgeText = {locked:'🔒 Locked',available:'▶ Start',  'in-progress':'⏳ In Progress',completed:'✓ Complete'}[moduleStatus];
+    const numClass = {locked:'locked',available:'available','in-progress':'in-progress',completed:'completed'}[moduleStatus];
+
+    section.innerHTML = `
+      <div class="module-header ${isOpen?'open':''}" onclick="toggleModule(${mIdx})" id="mh-${mIdx}">
+        <div class="module-num ${numClass}">M${mIdx+1}</div>
+        <div class="module-info">
+          <div class="module-title">Module ${mIdx+1}: ${module.title}</div>
+          <div class="module-meta">
+            <span>${module.lessons.length} lessons</span>
+            <span class="module-status-badge ${statusBadgeClass}">${statusBadgeText}</span>
+          </div>
+        </div>
+        <div class="module-prog-wrap">
+          <div class="module-prog-bar"><div class="module-prog-fill" style="width:${progPct}%;background:${progColor}"></div></div>
+          <div class="module-prog-text">${completedCount}/${totalCount} done</div>
+        </div>
+        <div class="module-chevron">${isOpen?'▲':'▼'}</div>
+      </div>
+      <div class="lessons-list ${isOpen?'open':''}" id="ll-${mIdx}">
+        ${buildLessonsHTML(module, mIdx, moduleStatus)}
+      </div>
+    `;
+
+    container.appendChild(section);
+  });
+}
+
+function buildLessonsHTML(module, mIdx, moduleStatus) {
+  let html = '';
+  module.lessons.forEach((lessonName, lIdx) => {
+    const lessonId = module.lessonIds[lIdx];
+    const isDone = completedLessons.includes(lessonId);
+    // First lesson of first available module is unlocked; otherwise previous lesson must be done
+    const isUnlocked = isLessonUnlocked(mIdx, lIdx);
+
+    const rowClass = isDone ? 'completed-row' : !isUnlocked ? 'locked-row' : '';
+    const iconEmoji = isDone ? '✓' : !isUnlocked ? '🔒' : '▶';
+    const iconClass = isDone ? 'done' : !isUnlocked ? 'locked' : 'current';
+    const badgeClass = isDone ? 'lb-done' : !isUnlocked ? 'lb-locked' : 'lb-start';
+    const badgeText = isDone ? 'Complete' : !isUnlocked ? 'Locked' : 'Start';
+    const href = isUnlocked ? `lesson.html?lesson=${lessonId}` : '#';
+
+    html += `<a class="lesson-row ${rowClass}" href="${href}" ${!isUnlocked?'onclick="return lockClick()"':''}>
+      <div class="lesson-icon ${iconClass}">${iconEmoji}</div>
+      <div class="lesson-name">Lesson ${lIdx+1}: ${lessonName}</div>
+      <span class="lesson-badge ${badgeClass}">${badgeText}</span>
+    </a>`;
+  });
+
+  // Module quiz row
+  const allLessonsDone = module.lessons.every((_, lIdx) => completedLessons.includes(module.lessonIds[lIdx]));
+  const quizDone = completedQuizzes.includes(`quiz-m${mIdx}`);
+  const quizUnlocked = allLessonsDone;
+  const quizRowClass = quizDone ? 'completed-row' : !quizUnlocked ? 'locked-row' : '';
+  const quizHref = quizUnlocked ? `practice.html?module=${mIdx}&type=modulequiz` : '#';
+
+  html += `<div class="quiz-row ${quizRowClass}" onclick="${quizUnlocked ? `goToModuleQuiz(${mIdx})` : `lockClick()`}">
+    <div class="quiz-row-icon">${quizDone ? '✓' : quizUnlocked ? '📝' : '🔒'}</div>
+    <div class="quiz-row-name">${quizDone ? '✓ Module Quiz — Passed' : quizUnlocked ? 'Module Quiz — Take when ready' : 'Module Quiz — Complete all lessons first'}</div>
+    <span class="lesson-badge ${quizDone?'lb-done':quizUnlocked?'lb-start':'lb-locked'}">${quizDone?'Passed':quizUnlocked?'Start':'Locked'}</span>
+  </div>`;
+
+  return html;
+}
+
+function isLessonUnlocked(mIdx, lIdx) {
+  // Module 0, Lesson 0 always unlocked
+  if (mIdx === 0 && lIdx === 0) return true;
+  // Check if module is unlocked
+  if (mIdx > 0) {
+    const prevModule = curriculum[mIdx - 1];
+    const prevModuleDone = prevModule.lessons.every((_, i) => completedLessons.includes(prevModule.lessonIds[i]));
+    const prevQuizDone = completedQuizzes.includes(`quiz-m${mIdx-1}`);
+    if (!prevModuleDone || !prevQuizDone) return false;
+  }
+  // Within module: each lesson requires previous lesson done
+  if (lIdx === 0) return true;
+  const prevId = curriculum[mIdx].lessonIds[lIdx - 1];
+  return completedLessons.includes(prevId);
+}
+
+function getModuleStatus(mIdx) {
+  const module = curriculum[mIdx];
+  const totalCount = module.lessons.length + 1; // +1 for quiz
+  const completedCount = module.lessons.filter((_, lIdx) => completedLessons.includes(module.lessonIds[lIdx])).length
+    + (completedQuizzes.includes(`quiz-m${mIdx}`) ? 1 : 0);
+
+  let status = 'locked';
+  if (mIdx === 0) status = 'available';
+  else {
+    const prevModule = curriculum[mIdx - 1];
+    const prevDone = prevModule.lessons.every((_, i) => completedLessons.includes(prevModule.lessonIds[i]));
+    const prevQuiz = completedQuizzes.includes(`quiz-m${mIdx-1}`);
+    if (prevDone && prevQuiz) status = 'available';
+  }
+  if (completedCount > 0 && completedCount < totalCount) status = 'in-progress';
+  if (completedCount >= totalCount) status = 'completed';
+
+  return { status, completedCount, totalCount };
+}
+
+function getFirstIncompleteModule() {
+  for (let i = 0; i < curriculum.length; i++) {
+    const { status } = getModuleStatus(i);
+    if (status === 'in-progress' || status === 'available') return i;
+  }
+  return 0;
+}
+
+function updateProgress() {
+  const totalLessons = curriculum.reduce((sum, m) => sum + m.lessons.length, 0);
+  const totalItems = totalLessons + curriculum.length; // lessons + quizzes
+  const doneItems = completedLessons.length + completedQuizzes.length;
+  const pct = Math.round((doneItems / totalItems) * 100);
+
+  document.getElementById('overallFill').style.width = pct + '%';
+  document.getElementById('overallPct').textContent = pct + '%';
+
+  if (pct === 0) {
+    document.getElementById('bannerTitle').textContent = 'Start Learning';
+    document.getElementById('bannerSub').textContent = 'Begin with Module 1 — complete each lesson in order.';
+  } else if (pct === 100) {
+    document.getElementById('bannerTitle').textContent = '🎉 Course Complete!';
+    document.getElementById('bannerSub').textContent = 'You\'ve finished the curriculum. Time to simulate your exam.';
+  } else {
+    document.getElementById('bannerTitle').textContent = `${pct}% Complete`;
+    document.getElementById('bannerSub').textContent = `${completedLessons.length} lessons done · Keep going!`;
+  }
+}
+
+// ============================================================
+// TOGGLE MODULE
+// ============================================================
+function toggleModule(mIdx) {
+  const header = document.getElementById(`mh-${mIdx}`);
+  const list = document.getElementById(`ll-${mIdx}`);
+  header.classList.toggle('open');
+  list.classList.toggle('open');
+}
+
+function lockClick() {
+  // Brief visual feedback for locked items
+  const msg = document.createElement('div');
+  msg.style.cssText = 'position:fixed;top:80px;left:50%;transform:translateX(-50%);background:rgba(239,68,68,0.9);color:white;padding:0.75rem 1.5rem;border-radius:10px;font-size:0.88rem;z-index:999;backdrop-filter:blur(8px);';
+  msg.textContent = '🔒 Complete previous lessons first to unlock this.';
+  document.body.appendChild(msg);
+  setTimeout(() => msg.remove(), 2500);
+  return false;
+}
+
+function goToModuleQuiz(mIdx) {
+  window.location.href = `practice.html?module=${mIdx}&type=modulequiz`;
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('visible');
+}
+
+function signOut() {
+  if (confirm('Sign out?')) { localStorage.removeItem('pis_user'); window.location.href = 'index.html'; }
+}
+
+init();
+</script>
+</body>
+</html>

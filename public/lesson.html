@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pass It Smart — Lesson</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0A0F1E;
+    --navy2: #111827;
+    --electric: #3B82F6;
+    --bright: #60A5FA;
+    --gold: #F59E0B;
+    --green: #10B981;
+    --red: #EF4444;
+    --purple: #8B5CF6;
+    --paper: #F8FAFC;
+    --muted: #94A3B8;
+    --border: rgba(255,255,255,0.08);
+    --card: rgba(255,255,255,0.04);
+    --sidebar-w: 240px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--navy); font-family: 'DM Sans', sans-serif; color: var(--paper); min-height: 100vh; display: flex; }
+
+  /* SIDEBAR */
+  .sidebar { width: var(--sidebar-w); min-height: 100vh; background: rgba(255,255,255,0.02); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; z-index: 50; transition: transform 0.3s; }
+  .sidebar-logo { padding: 1.5rem 1.5rem 1rem; font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 800; color: var(--paper); text-decoration: none; border-bottom: 1px solid var(--border); display: block; }
+  .sidebar-logo span { color: var(--electric); }
+  .sidebar-user { padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); }
+  .user-name { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; margin-bottom: 0.2rem; }
+  .user-career { font-size: 0.75rem; color: var(--muted); }
+  .user-state { font-size: 0.72rem; color: var(--electric); margin-top: 0.15rem; }
+  .sidebar-nav { flex: 1; padding: 1rem 0; overflow-y: auto; }
+  .nav-section-label { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--muted); padding: 0.5rem 1.5rem 0.25rem; opacity: 0.6; }
+  .nav-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 1.5rem; color: var(--muted); text-decoration: none; font-size: 0.88rem; transition: all 0.2s; border-left: 3px solid transparent; cursor: pointer; }
+  .nav-item:hover { color: var(--paper); background: rgba(255,255,255,0.03); }
+  .nav-item.active { color: var(--paper); background: rgba(59,130,246,0.08); border-left-color: var(--electric); }
+  .nav-item .nav-icon { font-size: 1rem; width: 20px; text-align: center; flex-shrink: 0; }
+  .sidebar-footer { padding: 1rem 1.5rem; border-top: 1px solid var(--border); }
+  .streak-display { display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: var(--gold); margin-bottom: 0.75rem; }
+  .sign-out { font-size: 0.78rem; color: var(--muted); cursor: pointer; transition: color 0.2s; background: none; border: none; font-family: 'DM Sans', sans-serif; padding: 0; }
+  .sign-out:hover { color: var(--red); }
+  .mobile-header { display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 60; padding: 1rem 1.5rem; background: rgba(10,15,30,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); align-items: center; justify-content: space-between; }
+  .mobile-logo { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 800; }
+  .mobile-logo span { color: var(--electric); }
+  .menu-btn { background: none; border: none; color: var(--paper); font-size: 1.2rem; cursor: pointer; }
+  .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 40; }
+
+  /* MAIN */
+  .main { margin-left: var(--sidebar-w); flex: 1; min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* LESSON TOP BAR */
+  .lesson-topbar {
+    padding: 1rem 2rem;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(8px);
+  }
+  .topbar-breadcrumb { font-size: 0.78rem; color: var(--muted); display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+  .topbar-breadcrumb a { color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  .topbar-breadcrumb a:hover { color: var(--electric); }
+  .topbar-breadcrumb .sep { opacity: 0.4; }
+  .topbar-breadcrumb .current { color: var(--paper); }
+  .lesson-progress-wrap { display: flex; align-items: center; gap: 0.75rem; flex-shrink: 0; }
+  .lesson-progress-label { font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
+  .lesson-progress-bar { width: 140px; height: 5px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
+  .lesson-progress-fill { height: 100%; background: var(--electric); border-radius: 3px; transition: width 0.5s ease; }
+
+  /* LESSON BODY */
+  .lesson-body { flex: 1; padding: 2rem; max-width: 900px; margin: 0 auto; width: 100%; }
+
+  /* SCREENS */
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeUp 0.4s ease both; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+
+  /* LESSON HEADER */
+  .lesson-header { margin-bottom: 2rem; }
+  .lesson-tag { display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.25); border-radius: 30px; padding: 0.3rem 0.9rem; font-size: 0.72rem; color: var(--bright); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 1rem; }
+  .lesson-title { font-family: 'Syne', sans-serif; font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 0.75rem; }
+  .lesson-objective { background: rgba(59,130,246,0.06); border-left: 3px solid var(--electric); border-radius: 0 10px 10px 0; padding: 0.9rem 1.2rem; font-size: 0.9rem; color: var(--muted); line-height: 1.6; font-weight: 300; }
+  .lesson-objective strong { color: var(--paper); font-weight: 500; }
+
+  /* LOADING STATE */
+  .loading-state { text-align: center; padding: 4rem 2rem; }
+  .loading-pulse { width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, var(--electric), var(--purple)); margin: 0 auto 1.5rem; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; animation: pulse 1.5s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1);opacity:1;} 50%{transform:scale(1.08);opacity:0.8;} }
+  .loading-title { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .loading-sub { color: var(--muted); font-size: 0.88rem; }
+  .loading-dots { display: flex; gap: 6px; justify-content: center; margin-top: 1.5rem; }
+  .loading-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--electric); animation: dotBounce 1.2s ease-in-out infinite; }
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes dotBounce { 0%,80%,100%{transform:scale(0.6);opacity:0.4;} 40%{transform:scale(1);opacity:1;} }
+
+  /* LESSON CONTENT BLOCKS */
+  .content-section { margin-bottom: 2.5rem; }
+  .content-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
+  .content-label::after { content:''; flex:1; height:1px; background: var(--border); }
+
+  .explanation-text { font-size: 1rem; line-height: 1.8; color: #CBD5E1; font-weight: 300; }
+  .explanation-text p { margin-bottom: 1rem; }
+  .explanation-text strong { color: var(--paper); font-weight: 500; }
+  .explanation-text em { color: var(--bright); font-style: italic; }
+
+  /* KEY CONCEPT BOX */
+  .key-concept { background: linear-gradient(135deg, rgba(59,130,246,0.08), rgba(139,92,246,0.05)); border: 1px solid rgba(59,130,246,0.2); border-radius: 14px; padding: 1.2rem 1.4rem; margin: 1.2rem 0; }
+  .key-concept-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--electric); margin-bottom: 0.5rem; font-weight: 600; }
+  .key-concept-text { font-size: 0.95rem; line-height: 1.65; color: var(--paper); }
+
+  /* ANALOGY BOX */
+  .analogy-box { background: rgba(245,158,11,0.06); border: 1px solid rgba(245,158,11,0.2); border-radius: 14px; padding: 1.2rem 1.4rem; margin: 1.2rem 0; display: flex; gap: 1rem; align-items: flex-start; }
+  .analogy-icon { font-size: 1.4rem; flex-shrink: 0; margin-top: 0.1rem; }
+  .analogy-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--gold); margin-bottom: 0.4rem; font-weight: 600; }
+  .analogy-text { font-size: 0.9rem; line-height: 1.6; color: #CBD5E1; }
+
+  /* VISUAL SCENE PANEL */
+  .visual-panel { background: var(--card); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; margin-bottom: 2rem; }
+  .visual-panel-header { padding: 1rem 1.4rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .visual-panel-title { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; }
+  .visual-panel-badge { font-size: 0.7rem; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.2); border-radius: 20px; padding: 0.2rem 0.7rem; color: #34D399; letter-spacing: 0.05em; }
+  .visual-scene { padding: 1.5rem; min-height: 220px; display: flex; align-items: center; justify-content: center; }
+  .visual-scene svg { max-width: 100%; height: auto; }
+  .visual-caption { padding: 0.8rem 1.4rem; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--muted); text-align: center; font-style: italic; }
+
+  /* INTERACTIVE PANEL */
+  .interactive-panel { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 1.5rem; margin-bottom: 2rem; }
+  .interactive-title { font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .interactive-sub { font-size: 0.8rem; color: var(--muted); margin-bottom: 1.2rem; }
+
+  /* CLICK REVEAL */
+  .reveal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.75rem; }
+  .reveal-card { background: rgba(59,130,246,0.06); border: 1.5px solid rgba(59,130,246,0.2); border-radius: 12px; padding: 1rem; cursor: pointer; transition: all 0.2s; text-align: center; }
+  .reveal-card:hover { border-color: var(--electric); background: rgba(59,130,246,0.1); }
+  .reveal-card.revealed { border-color: var(--green); background: rgba(16,185,129,0.06); }
+  .reveal-card-icon { font-size: 1.6rem; margin-bottom: 0.5rem; }
+  .reveal-card-title { font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; color: var(--paper); }
+  .reveal-card-body { font-size: 0.78rem; color: var(--muted); line-height: 1.5; display: none; }
+  .reveal-card.revealed .reveal-card-body { display: block; }
+  .reveal-card-hint { font-size: 0.72rem; color: var(--electric); margin-top: 0.3rem; }
+  .reveal-card.revealed .reveal-card-hint { display: none; }
+
+  /* STEP VISUALIZER */
+  .steps-visual { display: flex; flex-direction: column; gap: 0; }
+  .step-visual-item { display: flex; gap: 1rem; align-items: flex-start; cursor: pointer; padding: 0.8rem; border-radius: 12px; transition: background 0.2s; border: 1px solid transparent; }
+  .step-visual-item:hover { background: rgba(255,255,255,0.03); border-color: var(--border); }
+  .step-visual-item.active-step { background: rgba(59,130,246,0.06); border-color: rgba(59,130,246,0.2); }
+  .step-num-circle { width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.06); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-size: 0.8rem; font-weight: 700; flex-shrink: 0; color: var(--muted); transition: all 0.2s; }
+  .step-visual-item.active-step .step-num-circle { background: var(--electric); border-color: var(--electric); color: white; }
+  .step-visual-item.done-step .step-num-circle { background: var(--green); border-color: var(--green); color: white; }
+  .step-content-text { font-size: 0.9rem; line-height: 1.6; color: var(--muted); padding-top: 0.35rem; transition: color 0.2s; }
+  .step-visual-item.active-step .step-content-text { color: var(--paper); }
+  .step-connector { width: 2px; height: 20px; background: var(--border); margin-left: 15px; margin-top: -2px; }
+  .step-visual-item.done-step + .step-connector { background: var(--green); }
+
+  /* KNOWLEDGE CHECK */
+  .kc-section { background: rgba(139,92,246,0.05); border: 1px solid rgba(139,92,246,0.15); border-radius: 16px; padding: 1.4rem; margin-bottom: 2rem; }
+  .kc-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--purple); margin-bottom: 0.75rem; font-weight: 600; }
+  .kc-question { font-size: 0.95rem; font-weight: 500; margin-bottom: 1rem; line-height: 1.5; }
+  .kc-options { display: flex; flex-direction: column; gap: 0.5rem; }
+  .kc-option { background: rgba(255,255,255,0.04); border: 1.5px solid var(--border); border-radius: 10px; padding: 0.75rem 1rem; font-size: 0.88rem; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 0.75rem; }
+  .kc-option:hover:not(.disabled) { border-color: var(--purple); background: rgba(139,92,246,0.06); }
+  .kc-option.correct { border-color: var(--green); background: rgba(16,185,129,0.08); }
+  .kc-option.wrong { border-color: var(--red); background: rgba(239,68,68,0.06); }
+  .kc-option.disabled { cursor: default; }
+  .kc-option-letter { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 600; flex-shrink: 0; }
+  .kc-option.correct .kc-option-letter { background: var(--green); color: white; }
+  .kc-option.wrong .kc-option-letter { background: var(--red); color: white; }
+  .kc-feedback { margin-top: 0.75rem; padding: 0.75rem 1rem; border-radius: 10px; font-size: 0.85rem; line-height: 1.5; display: none; }
+  .kc-feedback.show { display: block; }
+  .kc-feedback.good { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.2); color: #34D399; }
+  .kc-feedback.bad { background: rgba(239,68,68,0.06); border: 1px solid rgba(239,68,68,0.2); color: #FCA5A5; }
+
+  /* SUMMARY SECTION */
+  .summary-card { background: linear-gradient(135deg, rgba(16,185,129,0.06), rgba(59,130,246,0.04)); border: 1px solid rgba(16,185,129,0.2); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; }
+  .summary-title { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; color: var(--green); margin-bottom: 1rem; }
+  .summary-points { display: flex; flex-direction: column; gap: 0.6rem; }
+  .summary-point { display: flex; gap: 0.75rem; align-items: flex-start; font-size: 0.9rem; line-height: 1.5; color: #CBD5E1; }
+  .summary-check { color: var(--green); font-size: 1rem; flex-shrink: 0; margin-top: 0.1rem; }
+
+  /* NEXT LESSON SECTION */
+  .lesson-nav-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; flex-wrap: wrap; }
+  .btn-lesson-next { background: var(--electric); color: white; padding: 0.9rem 2rem; border-radius: 12px; font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700; border: none; cursor: pointer; transition: all 0.25s; display: inline-flex; align-items: center; gap: 0.5rem; }
+  .btn-lesson-next:hover { background: var(--bright); color: var(--navy); transform: translateY(-2px); box-shadow: 0 12px 30px rgba(59,130,246,0.3); }
+  .btn-lesson-back { background: transparent; color: var(--muted); padding: 0.9rem 1.5rem; border-radius: 12px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 500; border: 1px solid var(--border); cursor: pointer; transition: all 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; }
+  .btn-lesson-back:hover { border-color: var(--muted); color: var(--paper); }
+
+  /* QUIZ SCREEN */
+  .quiz-header { text-align: center; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+  .quiz-badge { display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.2); border-radius: 30px; padding: 0.35rem 1rem; font-size: 0.72rem; color: var(--gold); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.75rem; }
+  .quiz-title { font-family: 'Syne', sans-serif; font-size: clamp(1.3rem, 3vw, 1.9rem); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.4rem; }
+  .quiz-sub { color: var(--muted); font-size: 0.88rem; font-weight: 300; }
+
+  .quiz-progress-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+  .quiz-q-count { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+  .quiz-prog-bar { flex: 1; height: 5px; background: rgba(255,255,255,0.07); border-radius: 3px; overflow: hidden; }
+  .quiz-prog-fill { height: 100%; background: var(--gold); border-radius: 3px; transition: width 0.4s ease; }
+
+  .quiz-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 1.8rem; margin-bottom: 1.5rem; }
+  .quiz-q-text { font-size: 1.05rem; font-weight: 500; line-height: 1.6; margin-bottom: 1.4rem; }
+  .quiz-scenario { background: rgba(59,130,246,0.06); border-left: 3px solid var(--electric); border-radius: 0 10px 10px 0; padding: 0.9rem 1.1rem; margin-bottom: 1.2rem; font-size: 0.88rem; color: var(--muted); line-height: 1.6; font-style: italic; }
+  .quiz-options { display: flex; flex-direction: column; gap: 0.65rem; }
+  .quiz-option { background: rgba(255,255,255,0.03); border: 1.5px solid var(--border); border-radius: 12px; padding: 0.9rem 1.1rem; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 0.85rem; }
+  .quiz-option:hover:not(.disabled) { border-color: var(--electric); background: rgba(59,130,246,0.06); }
+  .quiz-option.selected { border-color: var(--electric); background: rgba(59,130,246,0.1); }
+  .quiz-option.correct { border-color: var(--green); background: rgba(16,185,129,0.08); }
+  .quiz-option.wrong { border-color: var(--red); background: rgba(239,68,68,0.06); }
+  .quiz-option.disabled { cursor: default; opacity: 0.8; }
+  .quiz-option-letter { width: 30px; height: 30px; border-radius: 8px; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 700; flex-shrink: 0; font-family: 'Syne', sans-serif; }
+  .quiz-option.selected .quiz-option-letter { background: var(--electric); color: white; }
+  .quiz-option.correct .quiz-option-letter { background: var(--green); color: white; }
+  .quiz-option.wrong .quiz-option-letter { background: var(--red); color: white; }
+
+  .quiz-explanation { background: rgba(16,185,129,0.06); border: 1px solid rgba(16,185,129,0.2); border-radius: 12px; padding: 1rem 1.2rem; margin-top: 1rem; font-size: 0.88rem; line-height: 1.6; color: #A7F3D0; display: none; }
+  .quiz-explanation.show { display: block; }
+  .quiz-explanation strong { color: var(--green); }
+  .quiz-wrong-exp { background: rgba(239,68,68,0.06); border: 1px solid rgba(239,68,68,0.2); border-radius: 12px; padding: 1rem 1.2rem; margin-top: 0.5rem; font-size: 0.88rem; line-height: 1.6; color: #FCA5A5; display: none; }
+  .quiz-wrong-exp.show { display: block; }
+
+  .quiz-action-row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  .btn-quiz-submit { background: var(--electric); color: white; padding: 0.85rem 1.8rem; border-radius: 12px; font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; border: none; cursor: pointer; transition: all 0.25s; }
+  .btn-quiz-submit:hover:not(:disabled) { background: var(--bright); color: var(--navy); }
+  .btn-quiz-submit:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn-quiz-next { background: transparent; color: var(--paper); padding: 0.85rem 1.8rem; border-radius: 12px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; border: 1px solid var(--border); cursor: pointer; transition: all 0.2s; display: none; }
+  .btn-quiz-next.show { display: inline-block; }
+  .btn-quiz-next:hover { border-color: var(--electric); color: var(--electric); }
+
+  /* QUIZ RESULTS */
+  .results-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 2.5rem 2rem; text-align: center; max-width: 580px; margin: 0 auto; }
+  .results-score-ring { width: 120px; height: 120px; margin: 0 auto 1.5rem; position: relative; }
+  .results-score-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .results-score-ring .ring-bg { fill: none; stroke: rgba(255,255,255,0.07); stroke-width: 10; }
+  .results-score-ring .ring-fg { fill: none; stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 1.2s ease; }
+  .results-score-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; }
+  .results-pass-badge { display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 30px; padding: 0.4rem 1.1rem; font-size: 0.8rem; font-weight: 600; margin-bottom: 1.2rem; }
+  .results-pass-badge.pass { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: var(--green); }
+  .results-pass-badge.fail { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); color: var(--red); }
+  .results-title { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; margin-bottom: 0.5rem; }
+  .results-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; font-weight: 300; line-height: 1.6; }
+  .results-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 0.75rem; margin-bottom: 1.5rem; }
+  .r-stat { background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 0.5rem; }
+  .r-stat-val { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; }
+  .r-stat-val.green { color: var(--green); }
+  .r-stat-val.red { color: var(--red); }
+  .r-stat-val.gold { color: var(--gold); }
+  .r-stat-lbl { font-size: 0.7rem; color: var(--muted); margin-top: 0.2rem; text-transform: uppercase; letter-spacing: 0.08em; }
+  .results-weak-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 0.75rem; }
+  .results-weak-list { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.5rem; text-align: left; }
+  .rw-item { background: rgba(239,68,68,0.06); border: 1px solid rgba(239,68,68,0.15); border-radius: 10px; padding: 0.7rem 1rem; font-size: 0.85rem; color: #FCA5A5; }
+  .results-actions { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+  .btn-results-primary { background: var(--electric); color: white; padding: 0.85rem 1.8rem; border-radius: 12px; font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; border: none; cursor: pointer; transition: all 0.25s; }
+  .btn-results-primary:hover { background: var(--bright); color: var(--navy); }
+  .btn-results-secondary { background: transparent; color: var(--muted); padding: 0.85rem 1.8rem; border-radius: 12px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; border: 1px solid var(--border); cursor: pointer; transition: all 0.2s; }
+  .btn-results-secondary:hover { border-color: var(--muted); color: var(--paper); }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .main { margin-left: 0; }
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); box-shadow: 4px 0 30px rgba(0,0,0,0.5); }
+    .sidebar-overlay.visible { display: block; }
+    .mobile-header { display: flex; }
+    .lesson-body { padding: 1.2rem; padding-top: 5rem; }
+    .lesson-topbar { padding: 0.75rem 1.2rem; }
+    .lesson-progress-bar { width: 80px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- MOBILE HEADER -->
+<div class="mobile-header">
+  <div class="mobile-logo">Pass It <span>Smart</span></div>
+  <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+</div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <a href="dashboard.html" class="sidebar-logo">Pass It <span>Smart</span></a>
+  <div class="sidebar-user">
+    <div class="user-name" id="sidebarName">Loading...</div>
+    <div class="user-career" id="sidebarCareer">—</div>
+    <div class="user-state" id="sidebarState">—</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Learn</div>
+    <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span> Dashboard</a>
+    <a href="study.html" class="nav-item active"><span class="nav-icon">📖</span> Curriculum</a>
+    <a href="tutor.html" class="nav-item"><span class="nav-icon">💬</span> AI Tutor</a>
+    <div class="nav-section-label">Practice</div>
+    <a href="practice.html" class="nav-item"><span class="nav-icon">❓</span> Practice Questions</a>
+    <a href="simulation.html" class="nav-item"><span class="nav-icon">🎯</span> Simulations</a>
+    <a href="exam.html" class="nav-item"><span class="nav-icon">⏱️</span> Exam Simulation</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="streak-display">🔥 <span id="streakCount">0</span> day streak</div>
+    <button class="sign-out" onclick="signOut()">Sign Out</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- TOPBAR -->
+  <div class="lesson-topbar">
+    <div class="topbar-breadcrumb">
+      <a href="study.html">Curriculum</a>
+      <span class="sep">›</span>
+      <span id="breadcrumbModule">Module 1</span>
+      <span class="sep">›</span>
+      <span class="current" id="breadcrumbLesson">Lesson</span>
+    </div>
+    <div class="lesson-progress-wrap">
+      <span class="lesson-progress-label" id="lessonProgressLabel">Lesson 1 of 5</span>
+      <div class="lesson-progress-bar">
+        <div class="lesson-progress-fill" id="lessonProgressFill" style="width:20%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LESSON BODY -->
+  <div class="lesson-body">
+
+    <!-- LOADING SCREEN -->
+    <div class="screen active" id="screenLoading">
+      <div class="loading-state">
+        <div class="loading-pulse">📚</div>
+        <div class="loading-title">Building Your Lesson...</div>
+        <div class="loading-sub" id="loadingSubText">Generating visual explanations for <span id="loadingTopic">this topic</span></div>
+        <div class="loading-dots"><span></span><span></span><span></span></div>
+      </div>
+    </div>
+
+    <!-- LESSON CONTENT SCREEN -->
+    <div class="screen" id="screenLesson">
+      <div class="lesson-header">
+        <div class="lesson-tag" id="lessonTag">⚡ Electrician · Module 1</div>
+        <div class="lesson-title" id="lessonTitle">What Is Electricity?</div>
+        <div class="lesson-objective" id="lessonObjective">
+          <strong>Learning Objective:</strong> Loading objective...
+        </div>
+      </div>
+
+      <!-- EXPLANATION SECTION -->
+      <div class="content-section">
+        <div class="content-label">📘 Explanation</div>
+        <div class="explanation-text" id="lessonExplanation">Loading...</div>
+      </div>
+
+      <!-- KEY CONCEPT -->
+      <div class="key-concept" id="keyConceptBox">
+        <div class="key-concept-label">🔑 Key Concept</div>
+        <div class="key-concept-text" id="keyConceptText">Loading...</div>
+      </div>
+
+      <!-- ANALOGY -->
+      <div class="analogy-box" id="analogyBox">
+        <div class="analogy-icon">💡</div>
+        <div>
+          <div class="analogy-label">Think of It This Way</div>
+          <div class="analogy-text" id="analogyText">Loading...</div>
+        </div>
+      </div>
+
+      <!-- VISUAL SECTION -->
+      <div class="content-section">
+        <div class="content-label">🎨 Visual Learning</div>
+        <div class="visual-panel">
+          <div class="visual-panel-header">
+            <div class="visual-panel-title" id="visualTitle">Visual Diagram</div>
+            <div class="visual-panel-badge">Interactive</div>
+          </div>
+          <div class="visual-scene" id="visualScene">
+            <!-- SVG/animation injected here -->
+          </div>
+          <div class="visual-caption" id="visualCaption">Loading visual...</div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE SECTION -->
+      <div class="content-section">
+        <div class="content-label">🖱️ Interactive Learning</div>
+        <div class="interactive-panel">
+          <div class="interactive-title" id="interactiveTitle">Click to Explore</div>
+          <div class="interactive-sub" id="interactiveSub">Click each card to reveal key information</div>
+          <div id="interactiveContent"><!-- injected --></div>
+        </div>
+      </div>
+
+      <!-- KNOWLEDGE CHECK -->
+      <div class="content-section">
+        <div class="content-label">✅ Knowledge Check</div>
+        <div class="kc-section" id="kcSection">
+          <div class="kc-label">Quick Check</div>
+          <div class="kc-question" id="kcQuestion">Loading question...</div>
+          <div class="kc-options" id="kcOptions"><!-- injected --></div>
+          <div class="kc-feedback" id="kcFeedback"></div>
+        </div>
+      </div>
+
+      <!-- SUMMARY -->
+      <div class="content-section">
+        <div class="content-label">📌 Summary</div>
+        <div class="summary-card">
+          <div class="summary-title">What You Learned</div>
+          <div class="summary-points" id="summaryPoints"><!-- injected --></div>
+        </div>
+      </div>
+
+      <!-- NAV -->
+      <div class="lesson-nav-row">
+        <a href="study.html" class="btn-lesson-back">← Back to Curriculum</a>
+        <button class="btn-lesson-next" id="btnGoToQuiz" onclick="startQuiz()">Take Lesson Quiz →</button>
+      </div>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div class="screen" id="screenQuiz">
+      <div class="quiz-header">
+        <div class="quiz-badge">📝 Lesson Quiz</div>
+        <div class="quiz-title" id="quizTitle">Lesson Quiz</div>
+        <div class="quiz-sub">Answer all questions. You need 80% to pass and unlock the next lesson.</div>
+      </div>
+
+      <div class="quiz-progress-row">
+        <span class="quiz-q-count" id="quizQCount">Question 1 of 5</span>
+        <div class="quiz-prog-bar"><div class="quiz-prog-fill" id="quizProgFill" style="width:0%"></div></div>
+      </div>
+
+      <div class="quiz-card" id="quizCard">
+        <div class="quiz-scenario" id="quizScenario" style="display:none"></div>
+        <div class="quiz-q-text" id="quizQText">Loading question...</div>
+        <div class="quiz-options" id="quizOptions"><!-- injected --></div>
+        <div class="quiz-explanation" id="quizExplanation"></div>
+        <div class="quiz-wrong-exp" id="quizWrongExp"></div>
+      </div>
+
+      <div class="quiz-action-row">
+        <button class="btn-quiz-submit" id="btnSubmitQuiz" onclick="submitAnswer()" disabled>Submit Answer</button>
+        <button class="btn-quiz-next show" id="btnNextQuestion" onclick="nextQuestion()" style="display:none">Next Question →</button>
+      </div>
+    </div>
+
+    <!-- RESULTS SCREEN -->
+    <div class="screen" id="screenResults">
+      <div class="results-card">
+        <div class="results-score-ring" id="scoreRing">
+          <svg viewBox="0 0 120 120">
+            <circle class="ring-bg" cx="60" cy="60" r="50"/>
+            <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="50" stroke-dasharray="314" stroke-dashoffset="314"/>
+          </svg>
+          <div class="results-score-num" id="scoreNum">0%</div>
+        </div>
+        <div class="results-pass-badge" id="passBadge">Loading...</div>
+        <div class="results-title" id="resultsTitle">Calculating...</div>
+        <div class="results-sub" id="resultsSub">—</div>
+        <div class="results-stats">
+          <div class="r-stat"><div class="r-stat-val green" id="rCorrect">0</div><div class="r-stat-lbl">Correct</div></div>
+          <div class="r-stat"><div class="r-stat-val red" id="rWrong">0</div><div class="r-stat-lbl">Wrong</div></div>
+          <div class="r-stat"><div class="r-stat-val gold" id="rScore">0%</div><div class="r-stat-lbl">Score</div></div>
+        </div>
+        <div id="weakSection" style="display:none">
+          <div class="results-weak-title">⚠️ Review These Concepts</div>
+          <div class="results-weak-list" id="weakConceptList"></div>
+        </div>
+        <div class="results-actions">
+          <button class="btn-results-primary" id="resultsMainBtn" onclick="handleResultsAction()">Continue</button>
+          <button class="btn-results-secondary" onclick="reviewLesson()">Review Lesson</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /.lesson-body -->
+</main>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+const urlParams = new URLSearchParams(window.location.search);
+const LESSON_ID = urlParams.get('lesson') || 'electrician-m1-l1';
+const QUIZ_PASSING = 80;
+
+let lessonData = null;
+let quizQuestions = [];
+let currentQ = 0;
+let selectedAnswer = null;
+let answers = [];
+let quizAnswered = false;
+
+// ============================================================
+// USER + INIT
+// ============================================================
+function loadUser() {
+  const raw = localStorage.getItem('pis_user');
+  if (!raw) { window.location.href = 'signup.html'; return null; }
+  return JSON.parse(raw);
+}
+
+function loadStats() {
+  const raw = localStorage.getItem('pis_stats');
+  if (!raw) return { questions:0, sessions:[], streak:0, chaptersCompleted:0, totalChapters:8, weakSpots:[], completedLessons:[] };
+  return JSON.parse(raw);
+}
+
+function saveStats(stats) {
+  localStorage.setItem('pis_stats', JSON.stringify(stats));
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const user = loadUser();
+  if (!user) return;
+
+  const stats = loadStats();
+  document.getElementById('sidebarName').textContent = `${user.firstName||''} ${user.lastName||''}`.trim() || 'Student';
+  document.getElementById('sidebarCareer').textContent = user.career || '—';
+  document.getElementById('sidebarState').textContent = user.state || '—';
+  document.getElementById('streakCount').textContent = stats.streak || 0;
+
+  loadLesson(user);
+});
+
+// ============================================================
+// LESSON IDs — CURRICULUM MAP
+// ============================================================
+const CURRICULUM = {
+  'electrician-m1-l1': { module:'Module 1: Electrical Fundamentals', lesson:'What Is Electricity?', lessonNum:1, totalInModule:5, career:'Electrician' },
+  'electrician-m1-l2': { module:'Module 1: Electrical Fundamentals', lesson:'Voltage', lessonNum:2, totalInModule:5, career:'Electrician' },
+  'electrician-m1-l3': { module:'Module 1: Electrical Fundamentals', lesson:'Current (Amperage)', lessonNum:3, totalInModule:5, career:'Electrician' },
+  'electrician-m1-l4': { module:'Module 1: Electrical Fundamentals', lesson:'Resistance', lessonNum:4, totalInModule:5, career:'Electrician' },
+  'electrician-m1-l5': { module:'Module 1: Electrical Fundamentals', lesson:"Ohm's Law", lessonNum:5, totalInModule:5, career:'Electrician' },
+  'hvac-m1-l1': { module:'Module 1: HVAC Fundamentals', lesson:'How HVAC Systems Work', lessonNum:1, totalInModule:5, career:'HVAC' },
+  'plumbing-m1-l1': { module:'Module 1: Plumbing Basics', lesson:'Water Supply Systems', lessonNum:1, totalInModule:5, career:'Plumbing' },
+  'realestate-m1-l1': { module:'Module 1: Real Estate Basics', lesson:'Property Ownership', lessonNum:1, totalInModule:5, career:'Real Estate' },
+  'insurance-m1-l1': { module:'Module 1: Insurance Fundamentals', lesson:'What Is Insurance?', lessonNum:1, totalInModule:5, career:'Insurance' },
+};
+
+function getLessonMeta() {
+  return CURRICULUM[LESSON_ID] || {
+    module: 'Module 1',
+    lesson: 'Lesson',
+    lessonNum: 1,
+    totalInModule: 5,
+    career: 'Trade'
+  };
+}
+
+// ============================================================
+// LOAD LESSON via AI
+// ============================================================
+async function loadLesson(user) {
+  const meta = getLessonMeta();
+  document.getElementById('breadcrumbModule').textContent = meta.module;
+  document.getElementById('breadcrumbLesson').textContent = meta.lesson;
+  document.getElementById('lessonProgressLabel').textContent = `Lesson ${meta.lessonNum} of ${meta.totalInModule}`;
+  document.getElementById('lessonProgressFill').style.width = `${(meta.lessonNum / meta.totalInModule) * 100}%`;
+  document.getElementById('loadingTopic').textContent = meta.lesson;
+
+  showScreen('screenLoading');
+
+  const stats = loadStats();
+  const difficulty = user.difficulty || 'medium';
+  const state = user.state || 'your state';
+  const career = user.career || meta.career;
+
+  const prompt = `You are a curriculum expert for the Pass It Smart exam preparation platform.
+
+Generate a complete lesson for: "${meta.lesson}" within "${meta.module}" for ${career} licensing exam preparation.
+
+Student: preparing for ${career} licensing in ${state}. Difficulty: ${difficulty}.
+
+Respond ONLY with a valid JSON object, no markdown, no backticks, exactly this structure:
+{
+  "lessonTitle": "${meta.lesson}",
+  "moduleTag": "${meta.career || career} · ${meta.module}",
+  "objective": "By the end of this lesson, you will understand [specific concept] and be able to [specific skill].",
+  "explanation": "2-3 paragraph plain-language explanation. Write like explaining to a smart 10-year-old. Use <strong> for key terms and <em> for important points. Each paragraph should be a separate string in the array.",
+  "explanationParagraphs": ["paragraph 1", "paragraph 2", "paragraph 3"],
+  "keyConcept": "The most important single idea from this lesson stated clearly in 2-3 sentences.",
+  "analogy": "A simple real-world analogy that explains the main concept. Reference something everyone knows.",
+  "visualTitle": "Descriptive title for the visual diagram",
+  "visualType": "flow|comparison|diagram|process|safety",
+  "visualCaption": "One sentence describing what the visual shows and what to notice.",
+  "interactiveTitle": "Click to Explore: [topic]",
+  "revealCards": [
+    {"icon": "emoji", "title": "Term Name", "body": "Clear 1-sentence explanation of what this term means"},
+    {"icon": "emoji", "title": "Term Name", "body": "Clear 1-sentence explanation"},
+    {"icon": "emoji", "title": "Term Name", "body": "Clear 1-sentence explanation"},
+    {"icon": "emoji", "title": "Term Name", "body": "Clear 1-sentence explanation"}
+  ],
+  "knowledgeCheck": {
+    "question": "A conceptual question testing understanding (not memorization)",
+    "options": ["Option A", "Option B", "Option C", "Option D"],
+    "correct": 0,
+    "feedback": "Explanation of why the correct answer is right and what the concept means."
+  },
+  "summaryPoints": ["Key takeaway 1", "Key takeaway 2", "Key takeaway 3", "Key takeaway 4"],
+  "quizQuestions": [
+    {
+      "scenario": "optional scenario setup (leave empty string if no scenario needed)",
+      "question": "Question text",
+      "options": ["A", "B", "C", "D"],
+      "correct": 0,
+      "explanation": "Why this answer is correct — explain the underlying concept.",
+      "concept": "Topic name this question covers (e.g. 'Ohm's Law', 'Voltage Definition')"
+    },
+    {
+      "scenario": "",
+      "question": "Question 2",
+      "options": ["A", "B", "C", "D"],
+      "correct": 1,
+      "explanation": "Explanation",
+      "concept": "Topic name"
+    },
+    {
+      "scenario": "A homeowner reports that...",
+      "question": "Question 3 (scenario-based)",
+      "options": ["A", "B", "C", "D"],
+      "correct": 2,
+      "explanation": "Explanation",
+      "concept": "Topic name"
+    },
+    {
+      "scenario": "",
+      "question": "Question 4",
+      "options": ["A", "B", "C", "D"],
+      "correct": 3,
+      "explanation": "Explanation",
+      "concept": "Topic name"
+    },
+    {
+      "scenario": "",
+      "question": "Question 5",
+      "options": ["A", "B", "C", "D"],
+      "correct": 0,
+      "explanation": "Explanation",
+      "concept": "Topic name"
+    }
+  ]
+}
+
+For difficulty "${difficulty}":
+- easy: straightforward definitions, simple scenarios, direct questions
+- medium: application questions, some troubleshooting, moderate scenarios  
+- hard: complex diagnostic scenarios, code application, multi-step reasoning
+
+Keep all explanations in plain language even at hard difficulty. The goal is UNDERSTANDING not memorization.`;
+
+  try {
+    const response = await fetch("/.netlify/functions/claude", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+
+    const data = await response.json();
+    const text = data.content.map(i => i.text || '').join('');
+    const clean = text.replace(/```json|```/g, '').trim();
+    lessonData = JSON.parse(clean);
+    quizQuestions = lessonData.quizQuestions || [];
+    renderLesson(lessonData, meta);
+  } catch (err) {
+    console.error('Lesson load error:', err);
+    renderFallbackLesson(meta);
+  }
+}
+
+// ============================================================
+// RENDER LESSON
+// ============================================================
+function renderLesson(d, meta) {
+  document.getElementById('lessonTag').textContent = `⚡ ${d.moduleTag || meta.module}`;
+  document.getElementById('lessonTitle').textContent = d.lessonTitle || meta.lesson;
+  document.getElementById('lessonObjective').innerHTML = `<strong>Learning Objective:</strong> ${d.objective}`;
+  document.getElementById('quizTitle').textContent = `${d.lessonTitle} — Lesson Quiz`;
+
+  // Explanation
+  const expEl = document.getElementById('lessonExplanation');
+  if (d.explanationParagraphs && d.explanationParagraphs.length) {
+    expEl.innerHTML = d.explanationParagraphs.map(p => `<p>${p}</p>`).join('');
+  } else {
+    expEl.innerHTML = `<p>${d.explanation}</p>`;
+  }
+
+  // Key concept + analogy
+  document.getElementById('keyConceptText').textContent = d.keyConcept;
+  document.getElementById('analogyText').textContent = d.analogy;
+
+  // Visual
+  document.getElementById('visualTitle').textContent = d.visualTitle;
+  document.getElementById('visualCaption').textContent = d.visualCaption;
+  renderVisual(d.visualType, d.lessonTitle, meta);
+
+  // Interactive
+  document.getElementById('interactiveTitle').textContent = d.interactiveTitle;
+  renderRevealCards(d.revealCards || []);
+
+  // Knowledge check
+  renderKnowledgeCheck(d.knowledgeCheck);
+
+  // Summary
+  renderSummary(d.summaryPoints || []);
+
+  showScreen('screenLesson');
+}
+
+// ============================================================
+// VISUAL SCENE ENGINE
+// ============================================================
+function renderVisual(type, topic, meta) {
+  const sceneEl = document.getElementById('visualScene');
+  const topicLower = topic.toLowerCase();
+
+  // Determine scene based on type + topic
+  if (topicLower.includes('electricity') || topicLower.includes('current') || topicLower.includes('flow')) {
+    sceneEl.innerHTML = buildFlowScene();
+  } else if (topicLower.includes('voltage') || topicLower.includes('ohm') || topicLower.includes('resistance')) {
+    sceneEl.innerHTML = buildOhmsLawScene();
+  } else if (topicLower.includes('hvac') || topicLower.includes('refriger') || topicLower.includes('cool')) {
+    sceneEl.innerHTML = buildHVACScene();
+  } else if (topicLower.includes('plumb') || topicLower.includes('water') || topicLower.includes('pipe')) {
+    sceneEl.innerHTML = buildPlumbingScene();
+  } else if (topicLower.includes('circuit') || topicLower.includes('series') || topicLower.includes('parallel')) {
+    sceneEl.innerHTML = buildCircuitScene();
+  } else if (type === 'comparison') {
+    sceneEl.innerHTML = buildComparisonScene(topic);
+  } else if (type === 'process' || type === 'flow') {
+    sceneEl.innerHTML = buildProcessScene(topic);
+  } else {
+    sceneEl.innerHTML = buildGenericDiagram(topic);
+  }
+
+  // Animate after render
+  animateFlowPaths();
+}
+
+function buildFlowScene() {
+  return `<svg viewBox="0 0 520 200" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;width:520px;">
+    <!-- Wire path -->
+    <rect x="30" y="90" width="460" height="20" rx="4" fill="rgba(59,130,246,0.15)" stroke="rgba(59,130,246,0.3)" stroke-width="1"/>
+
+    <!-- Battery -->
+    <rect x="30" y="70" width="60" height="60" rx="10" fill="rgba(16,185,129,0.15)" stroke="rgba(16,185,129,0.4)" stroke-width="1.5"/>
+    <text x="60" y="97" text-anchor="middle" fill="#34D399" font-size="11" font-family="DM Sans,sans-serif" font-weight="600">+</text>
+    <text x="60" y="109" text-anchor="middle" fill="#34D399" font-size="9" font-family="DM Sans,sans-serif">BATTERY</text>
+    <text x="60" y="120" text-anchor="middle" fill="#94A3B8" font-size="8" font-family="DM Sans,sans-serif">12V</text>
+
+    <!-- Electrons flowing -->
+    <circle class="electron" cx="120" cy="100" r="5" fill="#60A5FA" opacity="0.9">
+      <animateMotion dur="2.5s" repeatCount="indefinite" path="M0,0 L340,0"/>
+    </circle>
+    <circle class="electron" cx="200" cy="100" r="5" fill="#60A5FA" opacity="0.9">
+      <animateMotion dur="2.5s" begin="0.8s" repeatCount="indefinite" path="M0,0 L340,0"/>
+    </circle>
+    <circle class="electron" cx="280" cy="100" r="5" fill="#60A5FA" opacity="0.9">
+      <animateMotion dur="2.5s" begin="1.6s" repeatCount="indefinite" path="M0,0 L340,0"/>
+    </circle>
+
+    <!-- Lightbulb (load) -->
+    <circle cx="380" cy="100" r="28" fill="rgba(245,158,11,0.1)" stroke="rgba(245,158,11,0.4)" stroke-width="1.5">
+      <animate attributeName="opacity" values="0.6;1;0.6" dur="1.5s" repeatCount="indefinite"/>
+    </circle>
+    <text x="380" y="96" text-anchor="middle" fill="#F59E0B" font-size="16">💡</text>
+    <text x="380" y="110" text-anchor="middle" fill="#94A3B8" font-size="8" font-family="DM Sans,sans-serif">LOAD</text>
+
+    <!-- Switch -->
+    <rect x="450" y="85" width="40" height="30" rx="8" fill="rgba(139,92,246,0.1)" stroke="rgba(139,92,246,0.3)" stroke-width="1"/>
+    <text x="470" y="97" text-anchor="middle" fill="#A78BFA" font-size="9" font-family="DM Sans,sans-serif" font-weight="600">SW</text>
+    <text x="470" y="109" text-anchor="middle" fill="#94A3B8" font-size="7" font-family="DM Sans,sans-serif">SWITCH</text>
+
+    <!-- Arrow direction labels -->
+    <text x="230" y="78" text-anchor="middle" fill="#60A5FA" font-size="9" font-family="DM Sans,sans-serif">→ Electron Flow →</text>
+
+    <!-- Labels -->
+    <text x="60" y="155" text-anchor="middle" fill="#94A3B8" font-size="9" font-family="DM Sans,sans-serif">Source</text>
+    <text x="380" y="140" text-anchor="middle" fill="#94A3B8" font-size="9" font-family="DM Sans,sans-serif">Using Energy</text>
+  </svg>`;
+}
+
+function buildOhmsLawScene() {
+  return `<svg viewBox="0 0 520 220" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;width:520px;">
+    <!-- Ohm's Law Triangle -->
+    <polygon points="260,30 160,180 360,180" fill="rgba(59,130,246,0.06)" stroke="rgba(59,130,246,0.25)" stroke-width="1.5"/>
+
+    <!-- V at top -->
+    <circle cx="260" cy="30" r="30" fill="rgba(59,130,246,0.15)" stroke="rgba(59,130,246,0.4)" stroke-width="2"/>
+    <text x="260" y="26" text-anchor="middle" fill="#60A5FA" font-size="18" font-family="Syne,sans-serif" font-weight="800">V</text>
+    <text x="260" y="38" text-anchor="middle" fill="#94A3B8" font-size="8" font-family="DM Sans,sans-serif">Voltage</text>
+
+    <!-- I at bottom left -->
+    <circle cx="160" cy="180" r="30" fill="rgba(16,185,129,0.1)" stroke="rgba(16,185,129,0.35)" stroke-width="2"/>
+    <text x="160" y="176" text-anchor="middle" fill="#34D399" font-size="18" font-family="Syne,sans-serif" font-weight="800">I</text>
+    <text x="160" y="188" text-anchor="middle" fill="#94A3B8" font-size="8" font-family="DM Sans,sans-serif">Current</text>
+
+    <!-- R at bottom right -->
+    <circle cx="360" cy="180" r="30" fill="rgba(239,68,68,0.08)" stroke="rgba(239,68,68,0.3)" stroke-width="2"/>
+    <text x="360" y="176" text-anchor="middle" fill="#FCA5A5" font-size="18" font-family="Syne,sans-serif" font-weight="800">R</text>
+    <text x="360" y="188" text-anchor="middle" fill="#94A3B8" font-size="8" font-family="DM Sans,sans-serif">Resistance</text>
+
+    <!-- Formulas -->
+    <rect x="60" y="60" width="90" height="38" rx="8" fill="rgba(255,255,255,0.03)" stroke="var(--border)" stroke-width="1"/>
+    <text x="105" y="74" text-anchor="middle" fill="#60A5FA" font-size="11" font-family="Syne,sans-serif" font-weight="700">V = I × R</text>
+    <text x="105" y="88" text-anchor="middle" fill="#94A3B8" font-size="8" font-family="DM Sans,sans-serif">Volts = Amps × Ohms</text>
+
+    <rect x="370" y="60" width="90" height="38" rx="8" fill="rgba(255,255,255,0.03)" stroke="var(--border)" stroke-width="1"/>
+    <text x="415" y="74" text-anchor="middle" fill="#34D399" font-size="11" font-family="Syne,sans-serif" font-weight="700">I = V ÷ R</text>
+    <text x="415" y="88" text-anchor="middle" fill="#94A3B8" font-size="8" font-family="DM Sans,sans-serif">Amps = Volts ÷ Ohms</text>
+
+    <!-- Center label -->
+    <text x="260" y="122" text-anchor="middle" fill="#F8FAFC" font-size="13" font-family="Syne,sans-serif" font-weight="700">Ohm's Law</text>
+    <text x="260" y="137" text-anchor="middle" fill="#94A3B8" font-size="9" font-family="DM Sans,sans-serif">All three values are related</text>
+  </svg>`;
+}
+
+function buildHVACScene() {
+  return `<svg viewBox="0 0 520 220" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;width:520px;">
+    <!-- Compressor -->
+    <rect x="40" y="80" width="70" height="60" rx="10" fill="rgba(239,68,68,0.1)" stroke="rgba(239,68,68,0.35)" stroke-width="1.5"/>
+    <text x="75" y="105" text-anchor="middle" fill="#FCA5A5" font-size="9" font-family="DM Sans,sans-serif" font-weight="600">COMP-</text>
+    <text x="75" y="117" text-anchor="middle" fill="#FCA5A5" font-size="9" font-family="DM Sans,sans-serif" font-weight="600">RESSOR</text>
+    <text x="75" y="130" text-anchor="middle" fill="#94A3B8" font-size="7" font-family="DM Sans,sans-serif">High Pressure</text>
+
+    <!-- Condenser -->
+    <rect x="170" y="40" width="70" height="60" rx="10" fill="rgba(245,158,11,0.1)" stroke="rgba(245,158,11,0.35)" stroke-width="1.5"/>
+    <text x="205" y="65" text-anchor="middle" fill="#FCD34D" font-size="9" font-family="DM Sans,sans-serif" font-weight="600">COND-</text>
+    <text x="205" y="77" text-anchor="middle" fill="#FCD34D" font-size="9" font-family="DM Sans,sans-serif" font-weight="600">ENSER</text>
+    <text x="205" y="89" text-anchor="middle" fill="#94A3B8" font-size="7" font-family="DM Sans,sans-serif">Heat Released</text>
+    <!-- heat arrows -->
+    <text x="205" y="30" text-anchor="middle" fill="#F59E0B" font-size="13">↑ ↑ ↑</text>
+
+    <!-- Expansion Valve -->
+    <rect x="300" y="80" width="70" height="60" rx="10" fill="rgba(139,92,246,0.1)" stroke="rgba(139,92,246,0.3)" stroke-width="1.5"/>
+    <text x="335" y="105" text-anchor="middle" fill="#A78BFA" font-size="9" font-family="DM Sans,sans-serif" font-weight="600">EXP.</text>
+    <text x="335" y="117" text-anchor="middle" fill="#A78BFA" font-size="9" font-family="DM Sans,sans-serif" font-weight="600">VALVE</text>
+    <text x="335" y="130" text-anchor="middle" fill="#94A3B8" font-size="7" font-family="DM Sans,sans-serif">Low Pressure</text>
+
+    <!-- Evaporator -->
+    <rect x="170" y="140" width="70" height="60" rx="10" fill="rgba(59,130,246,0.1)" stroke="rgba(59,130,246,0.35)" stroke-width="1.5"/>
+    <text x="205" y="165" text-anchor="middle" fill="#60A5FA" font-size="9" font-family="DM Sans,sans-serif" font-weight="600">EVAP-</text>
+    <text x="205" y="177" text-anchor="middle" fill="#60A5FA" font-size="9" font-family="DM Sans,sans-serif" font-weight="600">ORATOR</text>
+    <text x="205" y="189" text-anchor="middle" fill="#94A3B8" font-size="7" font-family="DM Sans,sans-serif">Heat Absorbed</text>
+    <text x="205" y="210" text-anchor="middle" fill="#3B82F6" font-size="10">↓ Cool Air ↓</text>
+
+    <!-- Flow arrows -->
+    <line x1="110" y1="100" x2="170" y2="70" stroke="#F59E0B" stroke-width="1.5" marker-end="url(#arr)"/>
+    <line x1="240" y1="70" x2="300" y2="95" stroke="#A78BFA" stroke-width="1.5" marker-end="url(#arr)"/>
+    <line x1="300" y1="130" x2="240" y2="155" stroke="#60A5FA" stroke-width="1.5" marker-end="url(#arr)"/>
+    <line x1="170" y1="170" x2="110" y2="130" stroke="#EF4444" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <defs>
+      <marker id="arr" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+        <path d="M0,0 L0,6 L6,3 z" fill="#94A3B8"/>
+      </marker>
+    </defs>
+
+    <!-- Center label -->
+    <text x="205" y="115" text-anchor="middle" fill="#F8FAFC" font-size="10" font-family="Syne,sans-serif" font-weight="700">Refrigerant</text>
+    <text x="205" y="127" text-anchor="middle" fill="#94A3B8" font-size="8" font-family="DM Sans,sans-serif">Cycle</text>
+  </svg>`;
+}
+
+function buildCircuitScene() {
+  return `<svg viewBox="0 0 520 200" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;width:520px;">
+    <!-- Label: Series -->
+    <text x="130" y="22" text-anchor="middle" fill="#60A5FA" font-size="11" font-family="Syne,sans-serif" font-weight="700">Series Circuit</text>
+    <text x="130" y="34" text-anchor="middle" fill="#94A3B8" font-size="8" font-family="DM Sans,sans-serif">One path for current</text>
+    <!-- Series wire -->
+    <polyline points="30,80 260,80 260,150 30,150 30,80" fill="none" stroke="rgba(59,130,246,0.4)" stroke-width="2"/>
+    <!-- Battery -->
+    <rect x="30" y="68" width="30" height="24" rx="5" fill="rgba(16,185,129,0.15)" stroke="rgba(16,185,129,0.4)" stroke-width="1.5"/>
+    <text x="45" y="83" text-anchor="middle" fill="#34D399" font-size="8" font-family="DM Sans,sans-serif">BAT</text>
+    <!-- R1 -->
+    <rect x="100" y="70" width="38" height="20" rx="4" fill="rgba(239,68,68,0.1)" stroke="rgba(239,68,68,0.35)" stroke-width="1"/>
+    <text x="119" y="83" text-anchor="middle" fill="#FCA5A5" font-size="8" font-family="Syne,sans-serif" font-weight="700">R1</text>
+    <!-- R2 -->
+    <rect x="170" y="70" width="38" height="20" rx="4" fill="rgba(239,68,68,0.1)" stroke="rgba(239,68,68,0.35)" stroke-width="1"/>
+    <text x="189" y="83" text-anchor="middle" fill="#FCA5A5" font-size="8" font-family="Syne,sans-serif" font-weight="700">R2</text>
+    <!-- Electron on series -->
+    <circle cx="60" cy="80" r="5" fill="#60A5FA">
+      <animateMotion dur="3s" repeatCount="indefinite" path="M0,0 L200,0 L200,70 L-30,70 L-30,0"/>
+    </circle>
+
+    <!-- Label: Parallel -->
+    <text x="390" y="22" text-anchor="middle" fill="#A78BFA" font-size="11" font-family="Syne,sans-serif" font-weight="700">Parallel Circuit</text>
+    <text x="390" y="34" text-anchor="middle" fill="#94A3B8" font-size="8" font-family="DM Sans,sans-serif">Multiple paths for current</text>
+    <!-- Parallel main wire -->
+    <line x1="300" y1="80" x2="490" y2="80" stroke="rgba(139,92,246,0.4)" stroke-width="2"/>
+    <line x1="300" y1="150" x2="490" y2="150" stroke="rgba(139,92,246,0.4)" stroke-width="2"/>
+    <line x1="300" y1="80" x2="300" y2="150" stroke="rgba(139,92,246,0.4)" stroke-width="2"/>
+    <line x1="490" y1="80" x2="490" y2="150" stroke="rgba(139,92,246,0.4)" stroke-width="2"/>
+    <!-- Parallel R1 -->
+    <line x1="360" y1="80" x2="360" y2="150" stroke="rgba(139,92,246,0.2)" stroke-width="1" stroke-dasharray="3,2"/>
+    <rect x="341" y="105" width="38" height="20" rx="4" fill="rgba(239,68,68,0.1)" stroke="rgba(239,68,68,0.35)" stroke-width="1"/>
+    <text x="360" y="118" text-anchor="middle" fill="#FCA5A5" font-size="8" font-family="Syne,sans-serif" font-weight="700">R1</text>
+    <!-- Parallel R2 -->
+    <line x1="430" y1="80" x2="430" y2="150" stroke="rgba(139,92,246,0.2)" stroke-width="1" stroke-dasharray="3,2"/>
+    <rect x="411" y="105" width="38" height="20" rx="4" fill="rgba(239,68,68,0.1)" stroke="rgba(239,68,68,0.35)" stroke-width="1"/>
+    <text x="430" y="118" text-anchor="middle" fill="#FCA5A5" font-size="8" font-family="Syne,sans-serif" font-weight="700">R2</text>
+    <!-- Battery parallel -->
+    <rect x="300" y="102" width="24" height="16" rx="4" fill="rgba(16,185,129,0.15)" stroke="rgba(16,185,129,0.4)" stroke-width="1"/>
+    <text x="312" y="113" text-anchor="middle" fill="#34D399" font-size="7" font-family="DM Sans,sans-serif">BAT</text>
+
+    <!-- Divider -->
+    <line x1="280" y1="15" x2="280" y2="175" stroke="rgba(255,255,255,0.07)" stroke-width="1" stroke-dasharray="4,3"/>
+  </svg>`;
+}
+
+function buildPlumbingScene() {
+  return `<svg viewBox="0 0 520 200" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;width:520px;">
+    <!-- Main supply line -->
+    <rect x="30" y="90" width="460" height="20" rx="4" fill="rgba(59,130,246,0.15)" stroke="rgba(59,130,246,0.35)" stroke-width="1.5"/>
+    <!-- Water flow animation -->
+    <circle cx="50" cy="100" r="5" fill="#60A5FA" opacity="0.8">
+      <animateMotion dur="2s" repeatCount="indefinite" path="M0,0 L400,0"/>
+    </circle>
+    <circle cx="150" cy="100" r="5" fill="#60A5FA" opacity="0.8">
+      <animateMotion dur="2s" begin="0.66s" repeatCount="indefinite" path="M0,0 L400,0"/>
+    </circle>
+    <circle cx="250" cy="100" r="5" fill="#60A5FA" opacity="0.8">
+      <animateMotion dur="2s" begin="1.33s" repeatCount="indefinite" path="M0,0 L400,0"/>
+    </circle>
+    <!-- Water meter -->
+    <rect x="30" y="75" width="50" height="50" rx="10" fill="rgba(16,185,129,0.1)" stroke="rgba(16,185,129,0.35)" stroke-width="1.5"/>
+    <text x="55" y="97" text-anchor="middle" fill="#34D399" font-size="9" font-family="DM Sans,sans-serif" font-weight="600">METER</text>
+    <text x="55" y="110" text-anchor="middle" fill="#94A3B8" font-size="7">→ Supply</text>
+    <!-- Shutoff valve -->
+    <circle cx="180" cy="100" r="18" fill="rgba(245,158,11,0.1)" stroke="rgba(245,158,11,0.35)" stroke-width="1.5"/>
+    <text x="180" y="97" text-anchor="middle" fill="#FCD34D" font-size="8" font-family="DM Sans,sans-serif" font-weight="600">SHUT</text>
+    <text x="180" y="108" text-anchor="middle" fill="#FCD34D" font-size="8" font-family="DM Sans,sans-serif" font-weight="600">OFF</text>
+    <!-- Hot water heater -->
+    <rect x="280" y="60" width="55" height="80" rx="10" fill="rgba(239,68,68,0.08)" stroke="rgba(239,68,68,0.3)" stroke-width="1.5"/>
+    <text x="307" y="90" text-anchor="middle" fill="#FCA5A5" font-size="8" font-family="DM Sans,sans-serif" font-weight="600">WATER</text>
+    <text x="307" y="102" text-anchor="middle" fill="#FCA5A5" font-size="8" font-family="DM Sans,sans-serif" font-weight="600">HEATER</text>
+    <text x="307" y="130" text-anchor="middle" fill="#94A3B8" font-size="7">120°F</text>
+    <!-- Fixture -->
+    <rect x="420" y="75" width="50" height="50" rx="10" fill="rgba(139,92,246,0.08)" stroke="rgba(139,92,246,0.25)" stroke-width="1.5"/>
+    <text x="445" y="97" text-anchor="middle" fill="#A78BFA" font-size="12">🚿</text>
+    <text x="445" y="112" text-anchor="middle" fill="#94A3B8" font-size="7">Fixture</text>
+    <!-- Labels -->
+    <text x="260" y="68" text-anchor="middle" fill="#60A5FA" font-size="9" font-family="DM Sans,sans-serif">→ Water Flow Direction →</text>
+  </svg>`;
+}
+
+function buildProcessScene(topic) {
+  return buildGenericDiagram(topic);
+}
+
+function buildComparisonScene(topic) {
+  return `<svg viewBox="0 0 520 180" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;width:520px;">
+    <!-- Correct side -->
+    <rect x="20" y="20" width="220" height="140" rx="14" fill="rgba(16,185,129,0.06)" stroke="rgba(16,185,129,0.3)" stroke-width="1.5"/>
+    <text x="130" y="45" text-anchor="middle" fill="#34D399" font-size="10" font-family="Syne,sans-serif" font-weight="700">✓ CORRECT</text>
+    <text x="130" y="100" text-anchor="middle" fill="#A7F3D0" font-size="11" font-family="DM Sans,sans-serif">Proper installation</text>
+    <text x="130" y="116" text-anchor="middle" fill="#94A3B8" font-size="9" font-family="DM Sans,sans-serif">Follows code &amp; standards</text>
+    <text x="130" y="140" text-anchor="middle" fill="#34D399" font-size="22">✅</text>
+
+    <!-- Wrong side -->
+    <rect x="280" y="20" width="220" height="140" rx="14" fill="rgba(239,68,68,0.05)" stroke="rgba(239,68,68,0.3)" stroke-width="1.5"/>
+    <text x="390" y="45" text-anchor="middle" fill="#FCA5A5" font-size="10" font-family="Syne,sans-serif" font-weight="700">✗ INCORRECT</text>
+    <text x="390" y="100" text-anchor="middle" fill="#FCA5A5" font-size="11" font-family="DM Sans,sans-serif">Improper installation</text>
+    <text x="390" y="116" text-anchor="middle" fill="#94A3B8" font-size="9" font-family="DM Sans,sans-serif">Code violation / hazard</text>
+    <text x="390" y="140" text-anchor="middle" fill="#EF4444" font-size="22">⚠️</text>
+
+    <!-- VS divider -->
+    <text x="260" y="97" text-anchor="middle" fill="#94A3B8" font-size="13" font-family="Syne,sans-serif" font-weight="800">VS</text>
+  </svg>`;
+}
+
+function buildGenericDiagram(topic) {
+  return `<svg viewBox="0 0 520 180" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;width:520px;">
+    <rect x="160" y="20" width="200" height="60" rx="12" fill="rgba(59,130,246,0.1)" stroke="rgba(59,130,246,0.3)" stroke-width="1.5"/>
+    <text x="260" y="47" text-anchor="middle" fill="#60A5FA" font-size="12" font-family="Syne,sans-serif" font-weight="700">${topic}</text>
+    <text x="260" y="62" text-anchor="middle" fill="#94A3B8" font-size="9" font-family="DM Sans,sans-serif">Core Concept</text>
+    <!-- Flow arrows to sub concepts -->
+    <line x1="180" y1="80" x2="100" y2="130" stroke="rgba(59,130,246,0.3)" stroke-width="1.5"/>
+    <line x1="260" y1="80" x2="260" y2="130" stroke="rgba(59,130,246,0.3)" stroke-width="1.5"/>
+    <line x1="340" y1="80" x2="420" y2="130" stroke="rgba(59,130,246,0.3)" stroke-width="1.5"/>
+    <!-- Sub concept boxes -->
+    <rect x="50" y="130" width="100" height="36" rx="8" fill="rgba(16,185,129,0.08)" stroke="rgba(16,185,129,0.25)" stroke-width="1"/>
+    <text x="100" y="151" text-anchor="middle" fill="#34D399" font-size="9" font-family="DM Sans,sans-serif">Definition</text>
+    <rect x="210" y="130" width="100" height="36" rx="8" fill="rgba(245,158,11,0.08)" stroke="rgba(245,158,11,0.25)" stroke-width="1"/>
+    <text x="260" y="151" text-anchor="middle" fill="#FCD34D" font-size="9" font-family="DM Sans,sans-serif">Application</text>
+    <rect x="370" y="130" width="100" height="36" rx="8" fill="rgba(139,92,246,0.08)" stroke="rgba(139,92,246,0.25)" stroke-width="1"/>
+    <text x="420" y="151" text-anchor="middle" fill="#A78BFA" font-size="9" font-family="DM Sans,sans-serif">Code / Rules</text>
+  </svg>`;
+}
+
+function animateFlowPaths() {
+  // SVG animations are self-contained — nothing to do here
+}
+
+// ============================================================
+// INTERACTIVE - REVEAL CARDS
+// ============================================================
+function renderRevealCards(cards) {
+  const container = document.getElementById('interactiveContent');
+  if (!cards.length) { container.innerHTML = '<p style="color:var(--muted);font-size:0.85rem;">No interactive content for this lesson.</p>'; return; }
+  const grid = document.createElement('div');
+  grid.className = 'reveal-grid';
+  cards.forEach((card, i) => {
+    const el = document.createElement('div');
+    el.className = 'reveal-card';
+    el.innerHTML = `
+      <div class="reveal-card-icon">${card.icon || '📌'}</div>
+      <div class="reveal-card-title">${card.title}</div>
+      <div class="reveal-card-body">${card.body}</div>
+      <div class="reveal-card-hint">Click to reveal</div>
+    `;
+    el.addEventListener('click', () => el.classList.toggle('revealed'));
+    grid.appendChild(el);
+  });
+  container.appendChild(grid);
+}
+
+// ============================================================
+// KNOWLEDGE CHECK
+// ============================================================
+function renderKnowledgeCheck(kc) {
+  if (!kc) return;
+  document.getElementById('kcQuestion').textContent = kc.question;
+  const optionsEl = document.getElementById('kcOptions');
+  const letters = ['A','B','C','D'];
+  kc.options.forEach((opt, i) => {
+    const btn = document.createElement('div');
+    btn.className = 'kc-option';
+    btn.innerHTML = `<span class="kc-option-letter">${letters[i]}</span>${opt}`;
+    btn.addEventListener('click', () => {
+      if (document.getElementById('kcFeedback').classList.contains('show')) return;
+      optionsEl.querySelectorAll('.kc-option').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      // Check answer
+      optionsEl.querySelectorAll('.kc-option').forEach(b => b.classList.add('disabled'));
+      const feedback = document.getElementById('kcFeedback');
+      if (i === kc.correct) {
+        btn.classList.add('correct');
+        feedback.className = 'kc-feedback show good';
+        feedback.textContent = '✓ Correct! ' + kc.feedback;
+      } else {
+        btn.classList.add('wrong');
+        optionsEl.children[kc.correct].classList.add('correct');
+        feedback.className = 'kc-feedback show bad';
+        feedback.textContent = '✗ Not quite. ' + kc.feedback;
+      }
+    });
+    optionsEl.appendChild(btn);
+  });
+}
+
+// ============================================================
+// SUMMARY
+// ============================================================
+function renderSummary(points) {
+  const el = document.getElementById('summaryPoints');
+  el.innerHTML = points.map(p => `
+    <div class="summary-point">
+      <span class="summary-check">✓</span>
+      <span>${p}</span>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// FALLBACK LESSON (if API fails)
+// ============================================================
+function renderFallbackLesson(meta) {
+  lessonData = { lessonTitle: meta.lesson, quizQuestions: generateFallbackQuiz(meta.lesson) };
+  quizQuestions = lessonData.quizQuestions;
+  document.getElementById('lessonTag').textContent = `⚡ ${meta.career} · ${meta.module}`;
+  document.getElementById('lessonTitle').textContent = meta.lesson;
+  document.getElementById('lessonObjective').innerHTML = `<strong>Learning Objective:</strong> Understand the core concepts of ${meta.lesson} and how they apply to your certification exam.`;
+  document.getElementById('lessonExplanation').innerHTML = `<p>This lesson covers <strong>${meta.lesson}</strong> — a key topic for your ${meta.career} licensing exam. The AI tutor is currently loading your personalized content. The concepts here are foundational and will be referenced throughout the course.</p><p>Use the <strong>AI Tutor</strong> to ask specific questions about this topic, and continue to the quiz to test your knowledge.</p>`;
+  document.getElementById('keyConceptText').textContent = `${meta.lesson} is a fundamental concept in ${meta.career} work. Understanding it well will help you answer questions on both the knowledge check and the actual exam.`;
+  document.getElementById('analogyText').textContent = `Think of it like learning to drive — you need to understand the rules before you can apply them safely in the real world.`;
+  document.getElementById('visualTitle').textContent = `${meta.lesson} Overview`;
+  document.getElementById('visualCaption').textContent = `This diagram shows the key components and relationships in ${meta.lesson}.`;
+  renderVisual('diagram', meta.lesson, meta);
+  renderRevealCards([
+    { icon: '📌', title: 'Definition', body: `The core meaning of ${meta.lesson} in your trade.` },
+    { icon: '⚙️', title: 'Application', body: 'How this concept is used in real-world trade work.' },
+    { icon: '📋', title: 'Code Reference', body: 'Relevant code sections you may see on the exam.' },
+    { icon: '⚠️', title: 'Common Mistakes', body: 'Watch out for these errors on exam questions.' },
+  ]);
+  document.getElementById('kcQuestion').textContent = `Which statement best describes ${meta.lesson}?`;
+  ['It is a basic building block of your trade', 'It is only used by master-level professionals', 'It has no impact on safety', 'It is not tested on the exam'].forEach((opt, i) => {
+    const btn = document.createElement('div');
+    btn.className = 'kc-option';
+    const letters = ['A','B','C','D'];
+    btn.innerHTML = `<span class="kc-option-letter">${letters[i]}</span>${opt}`;
+    btn.addEventListener('click', () => {
+      document.getElementById('kcOptions').querySelectorAll('.kc-option').forEach(b => b.classList.add('disabled'));
+      btn.classList.add(i === 0 ? 'correct' : 'wrong');
+      if (i === 0) document.getElementById('kcFeedback').className = 'kc-feedback show good';
+      else { document.getElementById('kcFeedback').className = 'kc-feedback show bad'; document.getElementById('kcOptions').children[0].classList.add('correct'); }
+      document.getElementById('kcFeedback').textContent = `${meta.lesson} is indeed foundational to your trade and will appear on your licensing exam.`;
+    });
+    document.getElementById('kcOptions').appendChild(btn);
+  });
+  renderSummary([`${meta.lesson} is a core concept for ${meta.career} licensing`, 'Understanding definitions helps on the exam', 'Practice questions will reinforce this knowledge', 'Ask the AI Tutor if you need more explanation']);
+  document.getElementById('quizTitle').textContent = `${meta.lesson} — Lesson Quiz`;
+  showScreen('screenLesson');
+}
+
+function generateFallbackQuiz(topic) {
+  return [
+    { scenario: '', question: `What is the primary purpose of understanding ${topic}?`, options: ['To pass the licensing exam and work safely', 'Only for advanced professionals', 'It is rarely used in practice', 'Only for theoretical knowledge'], correct: 0, explanation: `Understanding ${topic} is essential for both passing your exam and applying concepts safely in the field.`, concept: topic },
+    { scenario: '', question: `When would a licensed professional most need to apply knowledge of ${topic}?`, options: ['Never — it is purely theoretical', 'During every job that involves this system', 'Only on very large projects', 'Only when a code inspector is present'], correct: 1, explanation: `This knowledge applies to daily work in the trade, not just exams or special circumstances.`, concept: topic },
+    { scenario: `A customer calls reporting an issue related to ${topic}.`, question: 'What is the first step a licensed professional should take?', options: ['Assess the situation and identify the root cause', 'Immediately replace all components', 'Call another professional', 'Ignore it — it will resolve itself'], correct: 0, explanation: 'Proper diagnosis before action is a core professional standard in all trades.', concept: 'Diagnostic Process' },
+    { scenario: '', question: `Which regulatory body primarily governs standards related to ${topic}?`, options: ['The applicable national/state code authority', 'No regulations exist for this topic', 'Only local municipalities', 'The manufacturer only'], correct: 0, explanation: 'Licensing exams test knowledge of applicable codes and standards governing trade work.', concept: 'Code & Regulations' },
+    { scenario: '', question: `On your licensing exam, questions about ${topic} will most commonly test your ability to:`, options: ['Recite exact code section numbers', 'Apply concepts to real scenarios and identify correct procedures', 'List every component by memory', 'Do complex math only'], correct: 1, explanation: 'Modern licensing exams focus on concept application and scenario-based reasoning, not pure memorization.', concept: 'Exam Strategy' },
+  ];
+}
+
+// ============================================================
+// QUIZ LOGIC
+// ============================================================
+function startQuiz() {
+  currentQ = 0;
+  answers = [];
+  selectedAnswer = null;
+  showScreen('screenQuiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  if (currentQ >= quizQuestions.length) { showResults(); return; }
+  const q = quizQuestions[currentQ];
+  const total = quizQuestions.length;
+  const pct = (currentQ / total) * 100;
+
+  document.getElementById('quizQCount').textContent = `Question ${currentQ + 1} of ${total}`;
+  document.getElementById('quizProgFill').style.width = pct + '%';
+
+  const scenario = document.getElementById('quizScenario');
+  if (q.scenario && q.scenario.trim()) {
+    scenario.style.display = 'block';
+    scenario.textContent = q.scenario;
+  } else {
+    scenario.style.display = 'none';
+  }
+
+  document.getElementById('quizQText').textContent = q.question;
+  document.getElementById('quizExplanation').className = 'quiz-explanation';
+  document.getElementById('quizExplanation').textContent = '';
+  document.getElementById('quizWrongExp').className = 'quiz-wrong-exp';
+
+  const optionsEl = document.getElementById('quizOptions');
+  optionsEl.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('div');
+    btn.className = 'quiz-option';
+    btn.dataset.idx = i;
+    btn.innerHTML = `<span class="quiz-option-letter">${letters[i]}</span>${opt}`;
+    btn.addEventListener('click', () => selectAnswer(i));
+    optionsEl.appendChild(btn);
+  });
+
+  selectedAnswer = null;
+  quizAnswered = false;
+  const submitBtn = document.getElementById('btnSubmitQuiz');
+  submitBtn.disabled = true;
+  submitBtn.style.display = 'inline-block';
+  document.getElementById('btnNextQuestion').style.display = 'none';
+}
+
+function selectAnswer(idx) {
+  if (quizAnswered) return;
+  selectedAnswer = idx;
+  document.querySelectorAll('.quiz-option').forEach((b, i) => {
+    b.classList.toggle('selected', i === idx);
+  });
+  document.getElementById('btnSubmitQuiz').disabled = false;
+}
+
+function submitAnswer() {
+  if (selectedAnswer === null || quizAnswered) return;
+  quizAnswered = true;
+  const q = quizQuestions[currentQ];
+  const correct = selectedAnswer === q.correct;
+
+  answers.push({ correct, concept: q.concept, answer: selectedAnswer });
+
+  document.querySelectorAll('.quiz-option').forEach((b, i) => {
+    b.classList.add('disabled');
+    if (i === q.correct) b.classList.add('correct');
+    else if (i === selectedAnswer && !correct) b.classList.add('wrong');
+  });
+
+  const expEl = document.getElementById('quizExplanation');
+  expEl.innerHTML = `<strong>✓ ${correct ? 'Correct!' : 'The correct answer is ' + ['A','B','C','D'][q.correct] + '.'}</strong> ${q.explanation}`;
+  expEl.className = 'quiz-explanation show';
+
+  document.getElementById('btnSubmitQuiz').style.display = 'none';
+  const nextBtn = document.getElementById('btnNextQuestion');
+  nextBtn.style.display = 'inline-block';
+  nextBtn.textContent = currentQ < quizQuestions.length - 1 ? 'Next Question →' : 'See Results →';
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= quizQuestions.length) showResults();
+  else renderQuestion();
+}
+
+// ============================================================
+// RESULTS
+// ============================================================
+function showResults() {
+  const total = answers.length;
+  const correct = answers.filter(a => a.correct).length;
+  const wrong = total - correct;
+  const score = Math.round((correct / total) * 100);
+  const passed = score >= QUIZ_PASSING;
+
+  // Score ring
+  const circumference = 314;
+  const offset = circumference - (score / 100) * circumference;
+  const ring = document.getElementById('ringFg');
+  ring.style.stroke = passed ? '#10B981' : '#EF4444';
+  setTimeout(() => { ring.style.strokeDashoffset = offset; }, 300);
+
+  document.getElementById('scoreNum').textContent = score + '%';
+  document.getElementById('scoreNum').style.color = passed ? '#10B981' : '#EF4444';
+
+  const badge = document.getElementById('passBadge');
+  badge.className = `results-pass-badge ${passed ? 'pass' : 'fail'}`;
+  badge.textContent = passed ? '✓ Lesson Passed — Next Lesson Unlocked!' : '✗ Score Below 80% — Review and Retry';
+
+  document.getElementById('resultsTitle').textContent = passed ? 'Well done! You passed.' : 'Keep studying — you\'ve got this.';
+  document.getElementById('resultsSub').textContent = passed
+    ? `You scored ${score}% on the ${lessonData?.lessonTitle || 'lesson'} quiz. The next lesson is now unlocked in your curriculum.`
+    : `You scored ${score}%. You need ${QUIZ_PASSING}% to move on. Review the lesson material and try again — most people pass on the second attempt.`;
+
+  document.getElementById('rCorrect').textContent = correct;
+  document.getElementById('rWrong').textContent = wrong;
+  document.getElementById('rScore').textContent = score + '%';
+
+  // Weak concepts
+  const wrongConcepts = [...new Set(answers.filter(a => !a.correct).map(a => a.concept).filter(Boolean))];
+  if (wrongConcepts.length) {
+    document.getElementById('weakSection').style.display = 'block';
+    document.getElementById('weakConceptList').innerHTML = wrongConcepts.map(c => `<div class="rw-item">⚠️ ${c}</div>`).join('');
+  }
+
+  const mainBtn = document.getElementById('resultsMainBtn');
+  mainBtn.textContent = passed ? 'Continue to Next Lesson →' : 'Retry Quiz';
+
+  // Save progress
+  if (passed) {
+    saveProgress(score, wrongConcepts);
+  }
+
+  showScreen('screenResults');
+}
+
+function handleResultsAction() {
+  const total = answers.length;
+  const correct = answers.filter(a => a.correct).length;
+  const score = Math.round((correct / total) * 100);
+  const passed = score >= QUIZ_PASSING;
+
+  if (passed) {
+    window.location.href = 'study.html';
+  } else {
+    // Retry quiz
+    startQuiz();
+  }
+}
+
+function reviewLesson() {
+  showScreen('screenLesson');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============================================================
+// SAVE PROGRESS
+// ============================================================
+function saveProgress(score, weakConcepts) {
+  const stats = loadStats();
+  if (!stats.completedLessons) stats.completedLessons = [];
+  if (!stats.completedLessons.includes(LESSON_ID)) {
+    stats.completedLessons.push(LESSON_ID);
+    stats.chaptersCompleted = (stats.chaptersCompleted || 0) + 1;
+  }
+  if (!stats.sessions) stats.sessions = [];
+  stats.sessions.unshift({ score, title: lessonData?.lessonTitle || 'Lesson Quiz', date: new Date().toLocaleDateString(), type: 'quiz' });
+
+  // Update weak spots
+  if (!stats.weakSpots) stats.weakSpots = [];
+  weakConcepts.forEach(concept => {
+    const existing = stats.weakSpots.find(w => w.topic === concept);
+    if (!existing) stats.weakSpots.push({ topic: concept, score: Math.max(0, score - 20) });
+  });
+
+  saveStats(stats);
+
+  // Activity log
+  const activity = JSON.parse(localStorage.getItem('pis_activity') || '[]');
+  activity.unshift({ type: 'quiz', title: `${lessonData?.lessonTitle || 'Lesson'} Quiz`, score, date: new Date().toLocaleDateString() });
+  localStorage.setItem('pis_activity', JSON.stringify(activity.slice(0, 20)));
+}
+
+// ============================================================
+// SCREEN MANAGEMENT
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============================================================
+// SIDEBAR
+// ============================================================
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('visible');
+}
+
+function signOut() {
+  if (confirm('Sign out?')) { localStorage.removeItem('pis_user'); window.location.href = 'index.html'; }
+}
+</script>
+</body>
+</html>

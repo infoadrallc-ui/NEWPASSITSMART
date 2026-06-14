@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pass It Smart — Interactive Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0A0F1E;
+    --electric: #3B82F6;
+    --bright: #60A5FA;
+    --gold: #F59E0B;
+    --green: #10B981;
+    --red: #EF4444;
+    --purple: #8B5CF6;
+    --paper: #F8FAFC;
+    --muted: #94A3B8;
+    --border: rgba(255,255,255,0.08);
+    --card: rgba(255,255,255,0.04);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--navy); font-family: 'DM Sans', sans-serif; color: var(--paper); min-height: 100vh; overflow-x: hidden; }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: linear-gradient(rgba(59,130,246,0.03) 1px,transparent 1px), linear-gradient(90deg,rgba(59,130,246,0.03) 1px,transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* NAV */
+  nav { position: fixed; top:0; left:0; right:0; z-index:100; padding:1.1rem 2rem; display:flex; align-items:center; justify-content:space-between; background:rgba(10,15,30,0.92); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); }
+  .nav-logo { font-family:'Syne',sans-serif; font-size:1.2rem; font-weight:800; color:var(--paper); text-decoration:none; }
+  .nav-logo span { color:var(--electric); }
+  .nav-right { display:flex; align-items:center; gap:1rem; }
+  .nav-demo-badge { font-size:0.72rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--gold); background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.2); border-radius:20px; padding:0.25rem 0.75rem; }
+  .nav-signup { background:var(--electric); color:white; padding:0.5rem 1.2rem; border-radius:8px; font-size:0.85rem; font-weight:500; text-decoration:none; transition:all 0.2s; }
+  .nav-signup:hover { background:var(--bright); color:var(--navy); }
+
+  /* PROGRESS STEPPER */
+  .demo-stepper { position:fixed; top:61px; left:0; right:0; z-index:90; background:rgba(10,15,30,0.95); border-bottom:1px solid var(--border); padding:0.75rem 2rem; display:flex; align-items:center; justify-content:center; gap:0; backdrop-filter:blur(8px); }
+  .step-pill { display:flex; align-items:center; gap:0.5rem; padding:0.35rem 1rem; border-radius:20px; font-size:0.78rem; color:var(--muted); transition:all 0.3s; }
+  .step-pill.active { background:rgba(59,130,246,0.12); color:var(--electric); }
+  .step-pill.done { color:var(--green); }
+  .step-pill .sp-num { width:20px; height:20px; border-radius:50%; background:rgba(255,255,255,0.06); display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-size:0.68rem; font-weight:800; transition:all 0.3s; }
+  .step-pill.active .sp-num { background:var(--electric); color:white; }
+  .step-pill.done .sp-num { background:var(--green); color:white; }
+  .step-connector { width:28px; height:1px; background:var(--border); flex-shrink:0; }
+  .step-connector.done { background:rgba(16,185,129,0.4); }
+
+  /* CONTAINER */
+  .container { max-width:720px; margin:0 auto; padding:9rem 1.5rem 5rem; position:relative; z-index:1; }
+
+  /* SCREENS */
+  .screen { display:none; }
+  .screen.active { display:block; animation:fadeUp 0.45s ease both; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ─── SCREEN 1: PICK YOUR CAREER ─── */
+  .screen-header { text-align:center; margin-bottom:2rem; }
+  .screen-tag { display:inline-flex; align-items:center; gap:0.4rem; background:rgba(59,130,246,0.1); border:1px solid rgba(59,130,246,0.2); border-radius:20px; padding:0.3rem 0.9rem; font-size:0.72rem; color:var(--bright); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:1rem; }
+  .screen-title { font-family:'Syne',sans-serif; font-size:clamp(1.6rem,4vw,2.4rem); font-weight:800; letter-spacing:-0.02em; line-height:1.1; margin-bottom:0.6rem; }
+  .screen-sub { color:var(--muted); font-size:0.95rem; line-height:1.6; font-weight:300; }
+
+  .career-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:0.75rem; margin-bottom:1.5rem; }
+  .career-card { background:var(--card); border:2px solid var(--border); border-radius:16px; padding:1.2rem 1rem; cursor:pointer; transition:all 0.2s; text-align:center; }
+  .career-card:hover { border-color:rgba(59,130,246,0.35); background:rgba(59,130,246,0.05); transform:translateY(-2px); }
+  .career-card.selected { border-color:var(--electric); background:rgba(59,130,246,0.1); }
+  .career-card .cc-icon { width:48px; height:48px; margin:0 auto 0.75rem; display:flex; align-items:center; justify-content:center; }
+  .career-card .cc-icon svg { width:100%; height:100%; }
+  .career-card .cc-name { font-family:'Syne',sans-serif; font-size:0.9rem; font-weight:700; margin-bottom:0.2rem; }
+  .career-card .cc-sub { font-size:0.75rem; color:var(--muted); line-height:1.4; }
+  .career-card.selected .cc-name { color:var(--electric); }
+
+  .state-row { display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem; flex-wrap:wrap; }
+  .state-label { font-size:0.82rem; color:var(--muted); white-space:nowrap; }
+  select.state-select { flex:1; min-width:180px; background:rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:10px; padding:0.65rem 1rem; color:var(--paper); font-family:'DM Sans',sans-serif; font-size:0.88rem; outline:none; cursor:pointer; appearance:none; -webkit-appearance:none; }
+  select.state-select option { background:#111827; }
+
+  .btn-primary { background:var(--electric); color:white; padding:0.9rem 2.2rem; border-radius:12px; font-family:'Syne',sans-serif; font-size:0.95rem; font-weight:700; border:none; cursor:pointer; transition:all 0.25s; display:inline-flex; align-items:center; gap:0.5rem; }
+  .btn-primary:hover:not(:disabled) { background:var(--bright); color:var(--navy); transform:translateY(-2px); box-shadow:0 12px 30px rgba(59,130,246,0.3); }
+  .btn-primary:disabled { opacity:0.35; cursor:not-allowed; transform:none; box-shadow:none; }
+  .btn-ghost { background:transparent; color:var(--muted); padding:0.9rem 1.5rem; border-radius:12px; font-family:'DM Sans',sans-serif; font-size:0.88rem; border:1px solid var(--border); cursor:pointer; transition:all 0.2s; }
+  .btn-ghost:hover { border-color:var(--muted); color:var(--paper); }
+
+  /* ─── SCREEN 2: LESSON PREVIEW ─── */
+  .lesson-preview-wrap { background:var(--card); border:1px solid var(--border); border-radius:20px; overflow:hidden; margin-bottom:1.5rem; }
+  .lpw-topbar { background:rgba(255,255,255,0.03); border-bottom:1px solid var(--border); padding:0.9rem 1.4rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; }
+  .lpw-breadcrumb { font-size:0.75rem; color:var(--muted); display:flex; align-items:center; gap:0.4rem; }
+  .lpw-breadcrumb .lbc-sep { opacity:0.4; }
+  .lpw-breadcrumb .lbc-cur { color:var(--paper); }
+  .demo-chip { font-size:0.68rem; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.2); color:var(--gold); border-radius:12px; padding:0.2rem 0.65rem; font-weight:600; }
+
+  .lesson-content-area { padding:1.8rem; }
+  .lca-tag { display:inline-flex; align-items:center; gap:0.4rem; background:rgba(59,130,246,0.1); border:1px solid rgba(59,130,246,0.2); border-radius:20px; padding:0.25rem 0.75rem; font-size:0.7rem; color:var(--bright); letter-spacing:0.06em; text-transform:uppercase; margin-bottom:0.75rem; }
+  .lca-title { font-family:'Syne',sans-serif; font-size:clamp(1.3rem,3vw,1.8rem); font-weight:800; letter-spacing:-0.02em; margin-bottom:0.75rem; }
+  .lca-objective { background:rgba(59,130,246,0.06); border-left:3px solid var(--electric); border-radius:0 8px 8px 0; padding:0.75rem 1rem; font-size:0.85rem; color:var(--muted); margin-bottom:1.4rem; line-height:1.6; }
+  .lca-objective strong { color:var(--paper); }
+
+  /* Loading spinner inside lesson */
+  .lesson-loading { text-align:center; padding:2rem; }
+  .ll-dots { display:flex; gap:6px; justify-content:center; margin-bottom:0.75rem; }
+  .ll-dot { width:8px; height:8px; border-radius:50%; background:var(--electric); animation:dotB 1.2s ease-in-out infinite; }
+  .ll-dot:nth-child(2) { animation-delay:0.2s; }
+  .ll-dot:nth-child(3) { animation-delay:0.4s; }
+  @keyframes dotB { 0%,80%,100%{transform:scale(0.6);opacity:0.4} 40%{transform:scale(1);opacity:1} }
+  .ll-text { color:var(--muted); font-size:0.85rem; }
+
+  /* Lesson explanation text */
+  .lca-body { font-size:0.92rem; line-height:1.8; color:#CBD5E1; font-weight:300; }
+  .lca-body p { margin-bottom:0.9rem; }
+  .lca-body strong { color:var(--paper); font-weight:500; }
+
+  /* Key concept */
+  .key-concept { background:linear-gradient(135deg,rgba(59,130,246,0.08),rgba(139,92,246,0.05)); border:1px solid rgba(59,130,246,0.2); border-radius:12px; padding:1rem 1.2rem; margin:1rem 0; }
+  .kc-lbl { font-size:0.68rem; text-transform:uppercase; letter-spacing:0.12em; color:var(--electric); margin-bottom:0.4rem; font-weight:600; }
+  .kc-text { font-size:0.88rem; line-height:1.6; }
+
+  /* Analogy */
+  .analogy { background:rgba(245,158,11,0.05); border:1px solid rgba(245,158,11,0.15); border-radius:12px; padding:1rem 1.2rem; margin:1rem 0; display:flex; gap:0.75rem; }
+  .analogy-icon { font-size:1.3rem; flex-shrink:0; }
+  .analogy-lbl { font-size:0.68rem; text-transform:uppercase; letter-spacing:0.12em; color:var(--gold); margin-bottom:0.3rem; font-weight:600; }
+  .analogy-text { font-size:0.85rem; line-height:1.6; color:var(--muted); }
+
+  /* Visual scene */
+  .visual-block { background:rgba(255,255,255,0.02); border:1px solid var(--border); border-radius:14px; padding:1.2rem; margin:1.2rem 0; }
+  .vb-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:0.75rem; }
+  .vb-title { font-family:'Syne',sans-serif; font-size:0.85rem; font-weight:700; }
+  .vb-badge { font-size:0.68rem; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.2); color:#34D399; border-radius:12px; padding:0.15rem 0.55rem; }
+  .vb-scene { display:flex; align-items:center; justify-content:center; min-height:160px; }
+  .vb-caption { font-size:0.75rem; color:var(--muted); text-align:center; margin-top:0.6rem; font-style:italic; }
+
+  /* Reveal cards */
+  .reveal-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(155px,1fr)); gap:0.6rem; margin-top:0.75rem; }
+  .reveal-card { background:rgba(59,130,246,0.06); border:1.5px solid rgba(59,130,246,0.18); border-radius:12px; padding:0.9rem; cursor:pointer; transition:all 0.2s; text-align:center; }
+  .reveal-card:hover { border-color:var(--electric); }
+  .reveal-card.open { border-color:var(--green); background:rgba(16,185,129,0.06); }
+  .rc-icon { font-size:1.4rem; margin-bottom:0.4rem; }
+  .rc-title { font-size:0.82rem; font-weight:600; margin-bottom:0.25rem; }
+  .rc-body { font-size:0.75rem; color:var(--muted); line-height:1.4; display:none; }
+  .reveal-card.open .rc-body { display:block; }
+  .rc-hint { font-size:0.68rem; color:var(--electric); margin-top:0.2rem; }
+  .reveal-card.open .rc-hint { display:none; }
+
+  /* Blurred/locked section below fold */
+  .lesson-lock-overlay { position:relative; margin-top:-1rem; }
+  .lock-blur { filter:blur(4px); pointer-events:none; user-select:none; padding:1.2rem 1.8rem; opacity:0.5; }
+  .lock-cta { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; text-align:center; gap:0.5rem; padding:1rem; background:linear-gradient(180deg,transparent 0%,rgba(10,15,30,0.85) 40%,rgba(10,15,30,0.97) 100%); border-radius:0 0 20px 20px; }
+  .lock-icon { font-size:1.4rem; }
+  .lock-label { font-family:'Syne',sans-serif; font-size:0.9rem; font-weight:700; }
+  .lock-sub { font-size:0.78rem; color:var(--muted); }
+
+  .lesson-nav-row { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-top:1rem; }
+
+  /* ─── SCREEN 3: QUIZ ─── */
+  .quiz-meta-row { display:flex; align-items:center; gap:1rem; margin-bottom:1.2rem; }
+  .quiz-q-label { font-size:0.8rem; color:var(--muted); white-space:nowrap; }
+  .quiz-prog-bar { flex:1; height:5px; background:rgba(255,255,255,0.07); border-radius:3px; overflow:hidden; }
+  .quiz-prog-fill { height:100%; background:var(--gold); border-radius:3px; transition:width 0.4s; }
+
+  .quiz-card { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:1.6rem; margin-bottom:1.2rem; }
+  .quiz-scenario { background:rgba(59,130,246,0.06); border-left:3px solid var(--electric); border-radius:0 8px 8px 0; padding:0.75rem 1rem; margin-bottom:1rem; font-size:0.85rem; color:var(--muted); line-height:1.6; font-style:italic; display:none; }
+  .quiz-q-text { font-size:1rem; font-weight:500; line-height:1.6; margin-bottom:1.2rem; }
+  .quiz-options { display:flex; flex-direction:column; gap:0.6rem; }
+  .quiz-opt { background:rgba(255,255,255,0.03); border:1.5px solid var(--border); border-radius:12px; padding:0.85rem 1rem; font-size:0.88rem; cursor:pointer; transition:all 0.2s; display:flex; align-items:center; gap:0.75rem; }
+  .quiz-opt:hover:not(.disabled) { border-color:var(--electric); background:rgba(59,130,246,0.06); }
+  .quiz-opt.selected { border-color:var(--electric); background:rgba(59,130,246,0.1); }
+  .quiz-opt.correct { border-color:var(--green); background:rgba(16,185,129,0.08); }
+  .quiz-opt.wrong { border-color:var(--red); background:rgba(239,68,68,0.06); }
+  .quiz-opt.disabled { cursor:default; }
+  .opt-letter { width:28px; height:28px; border-radius:8px; background:rgba(255,255,255,0.06); display:flex; align-items:center; justify-content:center; font-size:0.75rem; font-weight:700; font-family:'Syne',sans-serif; flex-shrink:0; }
+  .quiz-opt.selected .opt-letter { background:var(--electric); color:white; }
+  .quiz-opt.correct .opt-letter { background:var(--green); color:white; }
+  .quiz-opt.wrong .opt-letter { background:var(--red); color:white; }
+  .quiz-exp { background:rgba(16,185,129,0.06); border:1px solid rgba(16,185,129,0.2); border-radius:10px; padding:0.9rem 1rem; margin-top:0.9rem; font-size:0.85rem; line-height:1.6; color:#A7F3D0; display:none; }
+  .quiz-exp.show { display:block; }
+  .quiz-exp strong { color:var(--green); }
+  .quiz-action-row { display:flex; gap:0.75rem; flex-wrap:wrap; }
+  .btn-submit { background:var(--electric); color:white; padding:0.8rem 1.8rem; border-radius:12px; font-family:'Syne',sans-serif; font-size:0.9rem; font-weight:700; border:none; cursor:pointer; transition:all 0.2s; }
+  .btn-submit:hover:not(:disabled) { background:var(--bright); color:var(--navy); }
+  .btn-submit:disabled { opacity:0.35; cursor:not-allowed; }
+  .btn-next-q { background:transparent; color:var(--paper); padding:0.8rem 1.8rem; border-radius:12px; font-family:'DM Sans',sans-serif; font-size:0.9rem; border:1px solid var(--border); cursor:pointer; transition:all 0.2s; display:none; }
+  .btn-next-q.show { display:inline-block; }
+  .btn-next-q:hover { border-color:var(--electric); color:var(--electric); }
+
+  /* ─── SCREEN 4: RESULTS ─── */
+  .results-card { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:2.5rem 1.8rem; text-align:center; }
+  .score-ring-wrap { width:120px; height:120px; margin:0 auto 1.2rem; position:relative; }
+  .score-ring-wrap svg { width:100%; height:100%; transform:rotate(-90deg); }
+  .ring-bg { fill:none; stroke:rgba(255,255,255,0.07); stroke-width:10; }
+  .ring-fg { fill:none; stroke-width:10; stroke-linecap:round; transition:stroke-dashoffset 1.2s ease; }
+  .score-num-overlay { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-size:1.7rem; font-weight:800; }
+  .pass-badge { display:inline-flex; align-items:center; gap:0.4rem; border-radius:20px; padding:0.35rem 1rem; font-size:0.78rem; font-weight:600; margin-bottom:1rem; }
+  .pass-badge.pass { background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); color:var(--green); }
+  .pass-badge.fail { background:rgba(239,68,68,0.07); border:1px solid rgba(239,68,68,0.25); color:var(--red); }
+  .results-title { font-family:'Syne',sans-serif; font-size:clamp(1.2rem,3vw,1.6rem); font-weight:800; margin-bottom:0.5rem; }
+  .results-sub { color:var(--muted); font-size:0.88rem; line-height:1.6; margin-bottom:1.5rem; font-weight:300; }
+  .r-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:0.75rem; margin-bottom:1.5rem; }
+  .r-stat { background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:12px; padding:0.9rem 0.5rem; }
+  .r-stat-val { font-family:'Syne',sans-serif; font-size:1.3rem; font-weight:800; }
+  .r-stat-val.g { color:var(--green); }
+  .r-stat-val.r { color:var(--red); }
+  .r-stat-val.gold { color:var(--gold); }
+  .r-stat-lbl { font-size:0.7rem; color:var(--muted); margin-top:0.2rem; text-transform:uppercase; letter-spacing:0.07em; }
+
+  /* ─── SCREEN 5: DASHBOARD PREVIEW ─── */
+  .dash-preview { background:rgba(255,255,255,0.02); border:1px solid var(--border); border-radius:20px; overflow:hidden; margin-bottom:1.5rem; }
+  .dp-header { background:rgba(255,255,255,0.03); border-bottom:1px solid var(--border); padding:1rem 1.4rem; display:flex; align-items:center; justify-content:space-between; }
+  .dp-title { font-family:'Syne',sans-serif; font-size:0.9rem; font-weight:700; }
+  .dp-badge { font-size:0.7rem; background:rgba(59,130,246,0.1); border:1px solid rgba(59,130,246,0.2); color:var(--bright); border-radius:12px; padding:0.2rem 0.6rem; }
+  .dp-content { padding:1.4rem; filter:blur(2px); pointer-events:none; user-select:none; }
+  .dp-stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:0.6rem; margin-bottom:1.2rem; }
+  .dp-stat { background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:10px; padding:0.75rem 0.5rem; text-align:center; }
+  .dp-stat-val { font-family:'Syne',sans-serif; font-size:1.2rem; font-weight:800; }
+  .dp-stat-lbl { font-size:0.65rem; color:var(--muted); margin-top:0.1rem; text-transform:uppercase; letter-spacing:0.06em; }
+  .dp-module-row { background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:10px; padding:0.75rem 1rem; margin-bottom:0.5rem; display:flex; align-items:center; gap:0.75rem; }
+  .dp-module-icon { width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:0.7rem; font-weight:800; font-family:'Syne',sans-serif; flex-shrink:0; }
+  .dp-module-icon.done { background:rgba(16,185,129,0.15); color:var(--green); }
+  .dp-module-icon.curr { background:rgba(59,130,246,0.15); color:var(--electric); }
+  .dp-module-icon.lock { background:rgba(255,255,255,0.05); color:var(--muted); }
+  .dp-module-name { flex:1; font-size:0.82rem; }
+  .dp-module-prog { width:60px; height:4px; background:rgba(255,255,255,0.07); border-radius:2px; overflow:hidden; }
+  .dp-module-fill { height:100%; border-radius:2px; }
+
+  /* CTA CARD */
+  .cta-card { background:linear-gradient(135deg,rgba(59,130,246,0.12),rgba(16,185,129,0.06)); border:1px solid rgba(59,130,246,0.28); border-radius:20px; padding:2.5rem 2rem; text-align:center; margin-top:1.5rem; }
+  .cta-eyebrow { font-size:0.72rem; text-transform:uppercase; letter-spacing:0.12em; color:var(--bright); margin-bottom:0.75rem; }
+  .cta-title { font-family:'Syne',sans-serif; font-size:clamp(1.4rem,4vw,2rem); font-weight:800; letter-spacing:-0.02em; margin-bottom:0.6rem; }
+  .cta-sub { color:var(--muted); font-size:0.92rem; line-height:1.6; margin-bottom:1.8rem; font-weight:300; max-width:480px; margin-left:auto; margin-right:auto; }
+  .cta-features { display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-bottom:1.8rem; text-align:left; max-width:380px; margin-left:auto; margin-right:auto; }
+  .cta-feat { display:flex; gap:0.5rem; font-size:0.82rem; color:var(--muted); align-items:flex-start; }
+  .cta-feat .ck { color:var(--green); flex-shrink:0; font-size:0.9rem; }
+  .cta-pricing { display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap; margin-bottom:1.5rem; }
+  .cta-plan { background:rgba(255,255,255,0.04); border:1.5px solid var(--border); border-radius:12px; padding:1rem 1.2rem; text-align:center; min-width:130px; cursor:pointer; transition:all 0.2s; }
+  .cta-plan:hover { border-color:var(--electric); }
+  .cta-plan.best { border-color:var(--electric); background:rgba(59,130,246,0.1); }
+  .cta-plan-name { font-size:0.7rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--muted); margin-bottom:0.3rem; }
+  .cta-plan.best .cta-plan-name { color:var(--electric); }
+  .cta-plan-price { font-family:'Syne',sans-serif; font-size:1.5rem; font-weight:800; }
+  .cta-plan-price span { font-size:0.75rem; font-weight:400; color:var(--muted); font-family:'DM Sans',sans-serif; }
+  .cta-plan-save { font-size:0.7rem; color:var(--green); margin-top:0.15rem; }
+  .btn-cta-main { display:inline-block; background:var(--electric); color:white; padding:1rem 2.5rem; border-radius:12px; font-family:'Syne',sans-serif; font-size:1rem; font-weight:700; text-decoration:none; transition:all 0.25s; margin-bottom:0.75rem; }
+  .btn-cta-main:hover { background:var(--bright); color:var(--navy); transform:translateY(-2px); box-shadow:0 14px 32px rgba(59,130,246,0.3); }
+  .cta-note { font-size:0.75rem; color:var(--muted); }
+  .btn-demo-restart { background:none; border:none; color:var(--muted); font-size:0.8rem; cursor:pointer; text-decoration:underline; font-family:'DM Sans',sans-serif; margin-top:0.75rem; transition:color 0.2s; display:block; margin-left:auto; margin-right:auto; }
+  .btn-demo-restart:hover { color:var(--paper); }
+
+  @media (max-width:600px) {
+    .demo-stepper { gap:0; padding:0.65rem 0.75rem; }
+    .step-pill { padding:0.3rem 0.5rem; font-size:0.7rem; gap:0.35rem; }
+    .step-connector { width:12px; }
+    .cta-features { grid-template-columns:1fr; }
+    .dp-stats-row { grid-template-columns:repeat(2,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-logo">Pass It <span>Smart</span></a>
+  <div class="nav-right">
+    <span class="nav-demo-badge">⚡ Demo Mode</span>
+    <a href="signup.html" class="nav-signup">Get Full Access →</a>
+  </div>
+</nav>
+
+<!-- STEPPER -->
+<div class="demo-stepper" id="stepper">
+  <div class="step-pill active" id="sp1"><div class="sp-num">1</div> Pick Career</div>
+  <div class="step-connector" id="sc1"></div>
+  <div class="step-pill" id="sp2"><div class="sp-num">2</div> Lesson Preview</div>
+  <div class="step-connector" id="sc2"></div>
+  <div class="step-pill" id="sp3"><div class="sp-num">3</div> Quiz</div>
+  <div class="step-connector" id="sc3"></div>
+  <div class="step-pill" id="sp4"><div class="sp-num">4</div> Your Score</div>
+  <div class="step-connector" id="sc4"></div>
+  <div class="step-pill" id="sp5"><div class="sp-num">5</div> Full Access</div>
+</div>
+
+<div class="container">
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- SCREEN 1 — PICK CAREER                        -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div class="screen active" id="s1">
+    <div class="screen-header">
+      <div class="screen-tag">✦ Interactive Demo — No Account Needed</div>
+      <h1 class="screen-title">What are you studying for?</h1>
+      <p class="screen-sub">Pick your career and state. We'll generate a real lesson and quiz — exactly what you'd get as a member.</p>
+    </div>
+
+    <div class="career-grid" id="careerGrid">
+      <div class="career-card" onclick="selectCareer('Electrician')" data-career="Electrician">
+        <div class="cc-icon"><svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="48" height="48" rx="12" fill="rgba(59,130,246,0.12)"/><path d="M26 8L14 26h10l-2 14 14-18H26L28 8z" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="rgba(59,130,246,0.15)"/></svg></div>
+        <div class="cc-name">Electrician</div>
+        <div class="cc-sub">Journeyman & Master licensing</div>
+      </div>
+      <div class="career-card" onclick="selectCareer('HVAC')" data-career="HVAC">
+        <div class="cc-icon"><svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="48" height="48" rx="12" fill="rgba(99,202,255,0.1)"/><circle cx="24" cy="24" r="8" stroke="#67E8F9" stroke-width="2" fill="rgba(103,232,249,0.1)"/><path d="M24 10v4M24 34v4M10 24h4M34 24h4M14.9 14.9l2.8 2.8M30.3 30.3l2.8 2.8M14.9 33.1l2.8-2.8M30.3 17.7l2.8-2.8" stroke="#67E8F9" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <div class="cc-name">HVAC</div>
+        <div class="cc-sub">EPA 608 & state HVAC licensing</div>
+      </div>
+      <div class="career-card" onclick="selectCareer('Plumbing')" data-career="Plumbing">
+        <div class="cc-icon"><svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="48" height="48" rx="12" fill="rgba(16,185,129,0.1)"/><path d="M16 12h4v8h8v-8h4v10a8 8 0 01-16 0V12z" stroke="#34D399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="rgba(16,185,129,0.1)"/><path d="M20 32v4M28 32v4" stroke="#34D399" stroke-width="2" stroke-linecap="round"/><rect x="14" y="36" width="20" height="4" rx="2" stroke="#34D399" stroke-width="2" fill="rgba(16,185,129,0.1)"/></svg></div>
+        <div class="cc-name">Plumbing</div>
+        <div class="cc-sub">Journeyman & Master licensing</div>
+      </div>
+      <div class="career-card" onclick="selectCareer('Real Estate')" data-career="Real Estate">
+        <div class="cc-icon"><svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="48" height="48" rx="12" fill="rgba(139,92,246,0.1)"/><path d="M8 20L24 8l16 12v20H8V20z" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="rgba(139,92,246,0.08)"/><rect x="19" y="28" width="10" height="12" rx="1" stroke="#A78BFA" stroke-width="2" fill="rgba(139,92,246,0.1)"/><path d="M8 20h32" stroke="#A78BFA" stroke-width="2"/></svg></div>
+        <div class="cc-name">Real Estate</div>
+        <div class="cc-sub">Salesperson & Broker licensing</div>
+      </div>
+      <div class="career-card" onclick="selectCareer('Insurance')" data-career="Insurance">
+        <div class="cc-icon"><svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="48" height="48" rx="12" fill="rgba(245,158,11,0.1)"/><path d="M24 8l14 5v10c0 8-6 14-14 17C16 37 10 31 10 23V13l14-5z" stroke="#FCD34D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="rgba(245,158,11,0.08)"/><path d="M18 24l4 4 8-8" stroke="#FCD34D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="cc-name">Insurance</div>
+        <div class="cc-sub">Life, Health & P&C licensing</div>
+      </div>
+    </div>
+
+    <div class="state-row">
+      <span class="state-label">Your state:</span>
+      <select class="state-select" id="stateSelect">
+        <option value="">Select state...</option>
+        <option>District of Columbia</option>
+        <option>Alabama</option><option>Alaska</option><option>Arizona</option><option>Arkansas</option>
+        <option>California</option><option>Colorado</option><option>Connecticut</option><option>Delaware</option>
+        <option>Florida</option><option>Georgia</option><option>Hawaii</option><option>Idaho</option>
+        <option>Illinois</option><option>Indiana</option><option>Iowa</option><option>Kansas</option>
+        <option>Kentucky</option><option>Louisiana</option><option>Maine</option><option>Maryland</option>
+        <option>Massachusetts</option><option>Michigan</option><option>Minnesota</option><option>Mississippi</option>
+        <option>Missouri</option><option>Montana</option><option>Nebraska</option><option>Nevada</option>
+        <option>New Hampshire</option><option>New Jersey</option><option>New Mexico</option><option>New York</option>
+        <option>North Carolina</option><option>North Dakota</option><option>Ohio</option><option>Oklahoma</option>
+        <option>Oregon</option><option>Pennsylvania</option><option>Rhode Island</option><option>South Carolina</option>
+        <option>South Dakota</option><option>Tennessee</option><option>Texas</option><option>Utah</option>
+        <option>Vermont</option><option>Virginia</option><option>Washington</option><option>West Virginia</option>
+        <option>Wisconsin</option><option>Wyoming</option>
+      </select>
+    </div>
+
+    <button class="btn-primary" id="btnStartDemo" onclick="startDemo()" disabled>
+      Start My Demo →
+    </button>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- SCREEN 2 — LESSON PREVIEW                     -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div class="screen" id="s2">
+    <div class="lesson-preview-wrap">
+      <div class="lpw-topbar">
+        <div class="lpw-breadcrumb">
+          <span>Curriculum</span>
+          <span class="lbc-sep">›</span>
+          <span id="lessonBreadModule">Module 1</span>
+          <span class="lbc-sep">›</span>
+          <span class="lbc-cur" id="lessonBreadTitle">Lesson 1</span>
+        </div>
+        <span class="demo-chip">⚡ DEMO</span>
+      </div>
+
+      <!-- LOADING STATE -->
+      <div class="lesson-loading" id="lessonLoading">
+        <div class="ll-dots"><div class="ll-dot"></div><div class="ll-dot"></div><div class="ll-dot"></div></div>
+        <div class="ll-text">Generating your <span id="loadingCareer">lesson</span>...</div>
+      </div>
+
+      <!-- LESSON CONTENT (revealed after load) -->
+      <div class="lesson-content-area" id="lessonContentArea" style="display:none">
+        <div class="lca-tag" id="lcaTag">⚡ Electrician · Module 1</div>
+        <div class="lca-title" id="lcaTitle">Lesson Title</div>
+        <div class="lca-objective" id="lcaObjective"><strong>Objective:</strong> Loading...</div>
+
+        <div class="lca-body" id="lcaBody"></div>
+
+        <div class="key-concept" id="lcaKeyConcept">
+          <div class="kc-lbl">🔑 Key Concept</div>
+          <div class="kc-text" id="kcText">Loading...</div>
+        </div>
+
+        <div class="analogy" id="lcaAnalogy">
+          <div class="analogy-icon">💡</div>
+          <div>
+            <div class="analogy-lbl">Think of It This Way</div>
+            <div class="analogy-text" id="analogyText">Loading...</div>
+          </div>
+        </div>
+
+        <div class="visual-block">
+          <div class="vb-header">
+            <div class="vb-title" id="vbTitle">Visual Diagram</div>
+            <div class="vb-badge">Interactive</div>
+          </div>
+          <div class="vb-scene" id="vbScene"></div>
+          <div class="vb-caption" id="vbCaption"></div>
+        </div>
+
+        <div style="margin-top:1rem;">
+          <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);margin-bottom:0.6rem;">🖱️ Click to Explore</div>
+          <div class="reveal-grid" id="revealGrid"></div>
+        </div>
+      </div>
+
+      <!-- LOCKED SECTION (blurred preview of more content) -->
+      <div class="lesson-lock-overlay" id="lessonLockOverlay" style="display:none">
+        <div class="lock-blur">
+          <div style="padding:1rem;font-size:0.88rem;color:#cbd5e1;line-height:1.6;">
+            <p>Knowledge check, summary, and full lesson continue here with step-by-step visual guides, interactive exercises, and exam-focused takeaways...</p>
+          </div>
+        </div>
+        <div class="lock-cta">
+          <div class="lock-icon">🔒</div>
+          <div class="lock-label">Full lessons are for members</div>
+          <div class="lock-sub">Sign up to unlock every lesson, quiz, and simulation</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson-nav-row">
+      <button class="btn-ghost" onclick="goTo(1)">← Back</button>
+      <button class="btn-primary" id="btnToQuiz" onclick="goTo(3)" disabled>Take the Lesson Quiz →</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- SCREEN 3 — QUIZ                               -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div class="screen" id="s3">
+    <div class="screen-header">
+      <div class="screen-tag">📝 Lesson Quiz — Demo</div>
+      <h1 class="screen-title" id="quizScreenTitle">Test Your Knowledge</h1>
+      <p class="screen-sub">5 questions · 80% to pass · Each answer explained</p>
+    </div>
+
+    <div class="quiz-meta-row">
+      <span class="quiz-q-label" id="quizQLabel">Question 1 of 5</span>
+      <div class="quiz-prog-bar"><div class="quiz-prog-fill" id="quizProgFill" style="width:0%"></div></div>
+    </div>
+
+    <div class="quiz-card">
+      <div class="quiz-scenario" id="qScenario"></div>
+      <div class="quiz-q-text" id="qText">Loading...</div>
+      <div class="quiz-options" id="qOptions"></div>
+      <div class="quiz-exp" id="qExp"></div>
+    </div>
+
+    <div class="quiz-action-row">
+      <button class="btn-submit" id="btnSubmit" onclick="submitAnswer()" disabled>Submit Answer</button>
+      <button class="btn-next-q" id="btnNextQ" onclick="nextQuestion()">Next Question →</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- SCREEN 4 — RESULTS                            -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div class="screen" id="s4">
+    <div class="results-card">
+      <div class="score-ring-wrap">
+        <svg viewBox="0 0 120 120">
+          <circle class="ring-bg" cx="60" cy="60" r="50"/>
+          <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="50" stroke-dasharray="314" stroke-dashoffset="314"/>
+        </svg>
+        <div class="score-num-overlay" id="scoreNumOverlay">0%</div>
+      </div>
+      <div class="pass-badge" id="passBadge">—</div>
+      <div class="results-title" id="resultsTitle">Calculating...</div>
+      <div class="results-sub" id="resultsSub">—</div>
+      <div class="r-stats">
+        <div class="r-stat"><div class="r-stat-val g" id="rCorrect">0</div><div class="r-stat-lbl">Correct</div></div>
+        <div class="r-stat"><div class="r-stat-val r" id="rWrong">0</div><div class="r-stat-lbl">Wrong</div></div>
+        <div class="r-stat"><div class="r-stat-val gold" id="rScore">0%</div><div class="r-stat-lbl">Score</div></div>
+      </div>
+      <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;">
+        <button class="btn-primary" onclick="window.goTo(5)">See Full Access →</button>
+        <button class="btn-ghost" onclick="retryQuiz()">Retry Quiz</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- SCREEN 5 — DASHBOARD PREVIEW + CTA            -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div class="screen" id="s5">
+
+    <div class="screen-header">
+      <div class="screen-tag">🏠 Your Dashboard — Preview</div>
+      <h1 class="screen-title">This is what's waiting for you</h1>
+      <p class="screen-sub">A full structured curriculum, weak-spot tracking, AI tutor, and exam simulation — all personalized to your state.</p>
+    </div>
+
+    <div class="dash-preview">
+      <div class="dp-header">
+        <div class="dp-title">📊 Dashboard Preview</div>
+        <div class="dp-badge">🔒 Demo View</div>
+      </div>
+      <div class="dp-content">
+        <div class="dp-stats-row">
+          <div class="dp-stat"><div class="dp-stat-val" style="color:var(--electric)">0</div><div class="dp-stat-lbl">Questions</div></div>
+          <div class="dp-stat"><div class="dp-stat-val" style="color:var(--gold)">0</div><div class="dp-stat-lbl">Day Streak</div></div>
+          <div class="dp-stat"><div class="dp-stat-val" style="color:var(--green)">0/6</div><div class="dp-stat-lbl">Modules</div></div>
+          <div class="dp-stat"><div class="dp-stat-val" style="color:var(--muted)">—%</div><div class="dp-stat-lbl">Avg Score</div></div>
+        </div>
+        <div class="dp-module-row">
+          <div class="dp-module-icon curr">M1</div>
+          <div class="dp-module-name" id="dpMod1">Module 1: Fundamentals</div>
+          <div class="dp-module-prog"><div class="dp-module-fill" style="width:20%;background:var(--electric)"></div></div>
+        </div>
+        <div class="dp-module-row">
+          <div class="dp-module-icon lock">M2</div>
+          <div class="dp-module-name" id="dpMod2">Module 2: Locked</div>
+          <div class="dp-module-prog"><div class="dp-module-fill" style="width:0%;background:var(--muted)"></div></div>
+        </div>
+        <div class="dp-module-row">
+          <div class="dp-module-icon lock">M3</div>
+          <div class="dp-module-name" id="dpMod3">Module 3: Locked</div>
+          <div class="dp-module-prog"><div class="dp-module-fill" style="width:0%;background:var(--muted)"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta-card">
+      <div class="cta-eyebrow">✦ Ready to go all in?</div>
+      <div class="cta-title" id="ctaTitle">Get Full Access to Pass It Smart</div>
+      <div class="cta-sub" id="ctaSub">Everything you just experienced — plus the full curriculum, AI tutor, exam simulation, and weak-spot tracking. Personalized to <strong id="ctaState">your state</strong>.</div>
+
+      <div class="cta-features">
+        <div class="cta-feat"><span class="ck">✓</span> Full 6-module curriculum</div>
+        <div class="cta-feat"><span class="ck">✓</span> Interactive visual lessons</div>
+        <div class="cta-feat"><span class="ck">✓</span> AI Tutor — ask anything</div>
+        <div class="cta-feat"><span class="ck">✓</span> Unlimited practice questions</div>
+        <div class="cta-feat"><span class="ck">✓</span> Real exam simulation</div>
+        <div class="cta-feat"><span class="ck">✓</span> Weak spot detection</div>
+        <div class="cta-feat"><span class="ck">✓</span> State-specific content</div>
+        <div class="cta-feat"><span class="ck">✓</span> All difficulty levels</div>
+      </div>
+
+      <div class="cta-pricing">
+        <div class="cta-plan" id="ctaPlanM" onclick="selectCTAPlan('monthly')">
+          <div class="cta-plan-name">Monthly</div>
+          <div class="cta-plan-price">$35<span>/mo</span></div>
+          <div class="cta-plan-save">Cancel anytime</div>
+        </div>
+        <div class="cta-plan best" id="ctaPlanA" onclick="selectCTAPlan('annual')">
+          <div class="cta-plan-name">Annual · Best Value</div>
+          <div class="cta-plan-price">$249<span>/yr</span></div>
+          <div class="cta-plan-save">Save $171 ✦</div>
+        </div>
+      </div>
+
+      <a href="signup.html" class="btn-cta-main" id="ctaSignupBtn">Create My Account — Free to Start →</a>
+      <div class="cta-note">No credit card until you choose a plan · Cancel anytime</div>
+      <button class="btn-demo-restart" onclick="restart()">↩ Try a different career track</button>
+    </div>
+
+  </div>
+
+</div><!-- /container -->
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let selectedCareer = null;
+let selectedState = '';
+let lessonData = null;
+let quizQuestions = [];
+let currentQ = 0;
+let answers = [];
+let selectedAnswer = null;
+let quizAnswered = false;
+let ctaPlan = 'annual';
+
+// ============================================================
+// CAREER SELECT
+// ============================================================
+function selectCareer(career) {
+  selectedCareer = career;
+  document.querySelectorAll('.career-card').forEach(c => c.classList.toggle('selected', c.dataset.career === career));
+  checkCanStart();
+}
+
+document.getElementById('stateSelect').addEventListener('change', function() {
+  selectedState = this.value;
+  checkCanStart();
+});
+
+function checkCanStart() {
+  document.getElementById('btnStartDemo').disabled = !(selectedCareer && selectedState);
+}
+
+// ============================================================
+// STEP NAVIGATION
+// ============================================================
+function goTo(step) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('s' + step).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  updateStepper(step);
+}
+
+function updateStepper(current) {
+  for (let i = 1; i <= 5; i++) {
+    const pill = document.getElementById('sp' + i);
+    pill.className = 'step-pill' + (i < current ? ' done' : i === current ? ' active' : '');
+    pill.querySelector('.sp-num').textContent = i < current ? '✓' : i;
+  }
+  for (let i = 1; i <= 4; i++) {
+    const conn = document.getElementById('sc' + i);
+    conn.className = 'step-connector' + (i < current ? ' done' : '');
+  }
+}
+
+// ============================================================
+// START DEMO
+// ============================================================
+async function startDemo() {
+  goTo(2);
+  document.getElementById('loadingCareer').textContent = selectedCareer;
+  document.getElementById('lessonLoading').style.display = 'block';
+  document.getElementById('lessonContentArea').style.display = 'none';
+  document.getElementById('lessonLockOverlay').style.display = 'none';
+  document.getElementById('btnToQuiz').disabled = true;
+
+  const LESSON_MAP = {
+    'Electrician': { module: 'Module 1: Electrical Fundamentals', lesson: 'What Is Electricity?', tag: '⚡ Electrician · Module 1' },
+    'HVAC': { module: 'Module 1: HVAC Fundamentals', lesson: 'How HVAC Systems Work', tag: '❄️ HVAC · Module 1' },
+    'Plumbing': { module: 'Module 1: Plumbing Fundamentals', lesson: 'Water Supply Systems', tag: '🔧 Plumbing · Module 1' },
+    'Real Estate': { module: 'Module 1: Property Ownership & Rights', lesson: 'Types of Property', tag: '🏠 Real Estate · Module 1' },
+    'Insurance': { module: 'Module 1: Insurance Fundamentals', lesson: 'What Is Insurance?', tag: '🛡️ Insurance · Module 1' },
+  };
+
+  const meta = LESSON_MAP[selectedCareer];
+  document.getElementById('lessonBreadModule').textContent = meta.module;
+  document.getElementById('lessonBreadTitle').textContent = meta.lesson;
+
+  const prompt = `You are a curriculum expert for Pass It Smart, a certification exam prep platform.
+
+Generate a lesson preview for: "${meta.lesson}" — ${selectedCareer} licensing exam prep in ${selectedState}.
+
+Respond ONLY with valid JSON, no markdown, no backticks:
+{
+  "tag": "${meta.tag}",
+  "title": "${meta.lesson}",
+  "objective": "By the end of this lesson you will understand [concept] and be able to [skill].",
+  "paragraphs": ["Plain-language paragraph 1 (use <strong> for key terms)", "Paragraph 2", "Paragraph 3"],
+  "keyConcept": "The single most important idea from this lesson in 2-3 clear sentences.",
+  "analogy": "A simple real-world analogy that makes the main concept click.",
+  "visualTitle": "Descriptive title for the visual diagram",
+  "visualCaption": "One sentence describing what the diagram shows.",
+  "visualType": "flow|comparison|diagram|process",
+  "revealCards": [
+    {"icon":"emoji","title":"Term","body":"Clear 1-sentence definition"},
+    {"icon":"emoji","title":"Term","body":"Clear 1-sentence definition"},
+    {"icon":"emoji","title":"Term","body":"Clear 1-sentence definition"},
+    {"icon":"emoji","title":"Term","body":"Clear 1-sentence definition"}
+  ],
+  "quizQuestions": [
+    {"scenario":"","question":"Question 1","options":["A","B","C","D"],"correct":0,"explanation":"Why A is correct."},
+    {"scenario":"","question":"Question 2","options":["A","B","C","D"],"correct":1,"explanation":"Why B is correct."},
+    {"scenario":"A ${selectedCareer.toLowerCase()} technician encounters...","question":"Scenario question","options":["A","B","C","D"],"correct":2,"explanation":"Why C is correct."},
+    {"scenario":"","question":"Question 4","options":["A","B","C","D"],"correct":3,"explanation":"Why D is correct."},
+    {"scenario":"","question":"Question 5","options":["A","B","C","D"],"correct":0,"explanation":"Why A is correct."}
+  ]
+}
+
+Write at a 5th-grade reading level. Be accurate. Keep it engaging. Use plain language.`;
+
+  try {
+    const response = await fetch("/.netlify/functions/claude", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+    const data = await response.json();
+    const text = data.content.map(i => i.text || '').join('');
+    const clean = text.replace(/```json|```/g, '').trim();
+    lessonData = JSON.parse(clean);
+    quizQuestions = lessonData.quizQuestions || [];
+    renderLesson(lessonData, meta);
+  } catch (err) {
+    console.error(err);
+    lessonData = fallbackLesson(meta);
+    quizQuestions = lessonData.quizQuestions;
+    renderLesson(lessonData, meta);
+  }
+}
+
+// ============================================================
+// RENDER LESSON
+// ============================================================
+function renderLesson(d, meta) {
+  document.getElementById('lcaTag').textContent = d.tag || meta.tag;
+  document.getElementById('lcaTitle').textContent = d.title || meta.lesson;
+  document.getElementById('lcaObjective').innerHTML = `<strong>Objective:</strong> ${d.objective}`;
+  document.getElementById('lcaBody').innerHTML = (d.paragraphs || []).map(p => `<p>${p}</p>`).join('');
+  document.getElementById('kcText').textContent = d.keyConcept;
+  document.getElementById('analogyText').textContent = d.analogy;
+  document.getElementById('vbTitle').textContent = d.visualTitle || 'Visual Diagram';
+  document.getElementById('vbCaption').textContent = d.visualCaption || '';
+  renderVisualScene(d.title || meta.lesson, d.visualType || 'diagram');
+  renderRevealCards(d.revealCards || []);
+
+  document.getElementById('quizScreenTitle').textContent = `${d.title || meta.lesson} — Quiz`;
+
+  document.getElementById('lessonLoading').style.display = 'none';
+  document.getElementById('lessonContentArea').style.display = 'block';
+  document.getElementById('lessonLockOverlay').style.display = 'block';
+  document.getElementById('btnToQuiz').disabled = false;
+}
+
+// ============================================================
+// VISUAL SCENE
+// ============================================================
+function renderVisualScene(topic, type) {
+  const el = document.getElementById('vbScene');
+  const t = topic.toLowerCase();
+  if (t.includes('electric') || t.includes('current') || t.includes('circuit')) el.innerHTML = electricSVG();
+  else if (t.includes('ohm') || t.includes('voltage') || t.includes('resist')) el.innerHTML = ohmsSVG();
+  else if (t.includes('hvac') || t.includes('refriger') || t.includes('cool')) el.innerHTML = hvacSVG();
+  else if (t.includes('plumb') || t.includes('water') || t.includes('pipe') || t.includes('supply')) el.innerHTML = plumbSVG();
+  else if (t.includes('insurance') || t.includes('risk') || t.includes('policy')) el.innerHTML = insuranceSVG();
+  else if (t.includes('real estate') || t.includes('property') || t.includes('owner')) el.innerHTML = realtySVG();
+  else el.innerHTML = genericSVG(topic);
+}
+
+function electricSVG() {
+  return `<svg viewBox="0 0 480 170" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;width:480px">
+    <rect x="20" y="75" width="440" height="20" rx="4" fill="rgba(59,130,246,0.12)" stroke="rgba(59,130,246,0.3)" stroke-width="1"/>
+    <rect x="20" y="60" width="60" height="50" rx="10" fill="rgba(16,185,129,0.12)" stroke="rgba(16,185,129,0.4)" stroke-width="1.5"/>
+    <text x="50" y="83" text-anchor="middle" fill="#34D399" font-size="9" font-family="DM Sans,sans-serif" font-weight="600">+</text>
+    <text x="50" y="95" text-anchor="middle" fill="#34D399" font-size="8">BATTERY</text>
+    <text x="50" y="106" text-anchor="middle" fill="#94A3B8" font-size="7">12V</text>
+    <circle cx="120" cy="85" r="5" fill="#60A5FA"><animateMotion dur="2.5s" repeatCount="indefinite" path="M0,0 L310,0"/></circle>
+    <circle cx="220" cy="85" r="5" fill="#60A5FA"><animateMotion dur="2.5s" begin="0.83s" repeatCount="indefinite" path="M0,0 L310,0"/></circle>
+    <circle cx="320" cy="85" r="5" fill="#60A5FA"><animateMotion dur="2.5s" begin="1.66s" repeatCount="indefinite" path="M0,0 L310,0"/></circle>
+    <circle cx="370" cy="85" r="28" fill="rgba(245,158,11,0.08)" stroke="rgba(245,158,11,0.35)" stroke-width="1.5"><animate attributeName="opacity" values="0.5;1;0.5" dur="1.5s" repeatCount="indefinite"/></circle>
+    <text x="370" y="82" text-anchor="middle" fill="#F59E0B" font-size="14">💡</text>
+    <text x="370" y="97" text-anchor="middle" fill="#94A3B8" font-size="7">LOAD</text>
+    <rect x="430" y="70" width="30" height="30" rx="6" fill="rgba(139,92,246,0.1)" stroke="rgba(139,92,246,0.3)" stroke-width="1"/>
+    <text x="445" y="87" text-anchor="middle" fill="#A78BFA" font-size="7" font-family="DM Sans,sans-serif">SW</text>
+    <text x="240" y="63" text-anchor="middle" fill="#60A5FA" font-size="8">→ Electrons flow →</text>
+  </svg>`;
+}
+
+function ohmsSVG() {
+  return `<svg viewBox="0 0 480 190" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;width:480px">
+    <polygon points="240,20 140,170 340,170" fill="rgba(59,130,246,0.04)" stroke="rgba(59,130,246,0.2)" stroke-width="1.5"/>
+    <circle cx="240" cy="20" r="30" fill="rgba(59,130,246,0.12)" stroke="rgba(59,130,246,0.4)" stroke-width="2"/>
+    <text x="240" y="16" text-anchor="middle" fill="#60A5FA" font-size="17" font-family="Syne,sans-serif" font-weight="800">V</text>
+    <text x="240" y="29" text-anchor="middle" fill="#94A3B8" font-size="7">Voltage</text>
+    <circle cx="140" cy="170" r="30" fill="rgba(16,185,129,0.1)" stroke="rgba(16,185,129,0.35)" stroke-width="2"/>
+    <text x="140" y="166" text-anchor="middle" fill="#34D399" font-size="17" font-family="Syne,sans-serif" font-weight="800">I</text>
+    <text x="140" y="179" text-anchor="middle" fill="#94A3B8" font-size="7">Current</text>
+    <circle cx="340" cy="170" r="30" fill="rgba(239,68,68,0.07)" stroke="rgba(239,68,68,0.3)" stroke-width="2"/>
+    <text x="340" y="166" text-anchor="middle" fill="#FCA5A5" font-size="17" font-family="Syne,sans-serif" font-weight="800">R</text>
+    <text x="340" y="179" text-anchor="middle" fill="#94A3B8" font-size="7">Resistance</text>
+    <text x="240" y="108" text-anchor="middle" fill="#F8FAFC" font-size="11" font-family="Syne,sans-serif" font-weight="700">V = I × R</text>
+    <text x="240" y="122" text-anchor="middle" fill="#94A3B8" font-size="8">Volts = Amps × Ohms</text>
+    <rect x="20" y="55" width="80" height="28" rx="7" fill="rgba(255,255,255,0.03)" stroke="var(--border)" stroke-width="1"/>
+    <text x="60" y="67" text-anchor="middle" fill="#60A5FA" font-size="9" font-family="Syne,sans-serif" font-weight="700">I = V ÷ R</text>
+    <text x="60" y="78" text-anchor="middle" fill="#94A3B8" font-size="7">Find amps</text>
+    <rect x="380" y="55" width="80" height="28" rx="7" fill="rgba(255,255,255,0.03)" stroke="var(--border)" stroke-width="1"/>
+    <text x="420" y="67" text-anchor="middle" fill="#FCA5A5" font-size="9" font-family="Syne,sans-serif" font-weight="700">R = V ÷ I</text>
+    <text x="420" y="78" text-anchor="middle" fill="#94A3B8" font-size="7">Find ohms</text>
+  </svg>`;
+}
+
+function hvacSVG() {
+  return `<svg viewBox="0 0 480 200" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;width:480px">
+    <rect x="30" y="70" width="65" height="60" rx="10" fill="rgba(239,68,68,0.08)" stroke="rgba(239,68,68,0.3)" stroke-width="1.5"/>
+    <text x="63" y="97" text-anchor="middle" fill="#FCA5A5" font-size="9" font-family="DM Sans,sans-serif" font-weight="600">COMP-</text>
+    <text x="63" y="109" text-anchor="middle" fill="#FCA5A5" font-size="9">RESSOR</text>
+    <rect x="160" y="30" width="65" height="55" rx="10" fill="rgba(245,158,11,0.08)" stroke="rgba(245,158,11,0.3)" stroke-width="1.5"/>
+    <text x="192" y="55" text-anchor="middle" fill="#FCD34D" font-size="9" font-weight="600">COND-</text>
+    <text x="192" y="67" text-anchor="middle" fill="#FCD34D" font-size="9">ENSER</text>
+    <text x="192" y="24" text-anchor="middle" fill="#F59E0B" font-size="11">↑↑ Heat ↑↑</text>
+    <rect x="290" y="70" width="65" height="60" rx="10" fill="rgba(139,92,246,0.08)" stroke="rgba(139,92,246,0.25)" stroke-width="1.5"/>
+    <text x="322" y="97" text-anchor="middle" fill="#A78BFA" font-size="9" font-weight="600">EXP.</text>
+    <text x="322" y="109" text-anchor="middle" fill="#A78BFA" font-size="9">VALVE</text>
+    <rect x="160" y="130" width="65" height="55" rx="10" fill="rgba(59,130,246,0.1)" stroke="rgba(59,130,246,0.3)" stroke-width="1.5"/>
+    <text x="192" y="155" text-anchor="middle" fill="#60A5FA" font-size="9" font-weight="600">EVAP-</text>
+    <text x="192" y="167" text-anchor="middle" fill="#60A5FA" font-size="9">ORATOR</text>
+    <text x="192" y="196" text-anchor="middle" fill="#3B82F6" font-size="9">↓ Cool Air ↓</text>
+    <line x1="95" y1="95" x2="160" y2="60" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <line x1="225" y1="60" x2="290" y2="90" stroke="#A78BFA" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <line x1="290" y1="130" x2="225" y2="148" stroke="#60A5FA" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <line x1="160" y1="158" x2="95" y2="130" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <text x="400" y="90" text-anchor="middle" fill="#F8FAFC" font-size="10" font-family="Syne,sans-serif" font-weight="700">Refrigerant</text>
+    <text x="400" y="103" text-anchor="middle" fill="#94A3B8" font-size="8">Cycle</text>
+  </svg>`;
+}
+
+function plumbSVG() {
+  return `<svg viewBox="0 0 480 170" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;width:480px">
+    <rect x="20" y="80" width="440" height="18" rx="4" fill="rgba(59,130,246,0.12)" stroke="rgba(59,130,246,0.3)" stroke-width="1.5"/>
+    <circle cx="60" cy="89" r="5" fill="#60A5FA" opacity="0.85"><animateMotion dur="2.2s" repeatCount="indefinite" path="M0,0 L370,0"/></circle>
+    <circle cx="180" cy="89" r="5" fill="#60A5FA" opacity="0.85"><animateMotion dur="2.2s" begin="0.73s" repeatCount="indefinite" path="M0,0 L370,0"/></circle>
+    <circle cx="300" cy="89" r="5" fill="#60A5FA" opacity="0.85"><animateMotion dur="2.2s" begin="1.46s" repeatCount="indefinite" path="M0,0 L370,0"/></circle>
+    <rect x="20" y="64" width="50" height="50" rx="10" fill="rgba(16,185,129,0.1)" stroke="rgba(16,185,129,0.35)" stroke-width="1.5"/>
+    <text x="45" y="87" text-anchor="middle" fill="#34D399" font-size="8" font-weight="600">METER</text>
+    <text x="45" y="100" text-anchor="middle" fill="#94A3B8" font-size="7">→ Supply</text>
+    <circle cx="175" cy="89" r="18" fill="rgba(245,158,11,0.08)" stroke="rgba(245,158,11,0.3)" stroke-width="1.5"/>
+    <text x="175" y="87" text-anchor="middle" fill="#FCD34D" font-size="8" font-weight="600">SHUT</text>
+    <text x="175" y="97" text-anchor="middle" fill="#FCD34D" font-size="8">OFF</text>
+    <rect x="270" y="52" width="55" height="76" rx="10" fill="rgba(239,68,68,0.07)" stroke="rgba(239,68,68,0.3)" stroke-width="1.5"/>
+    <text x="297" y="83" text-anchor="middle" fill="#FCA5A5" font-size="8" font-weight="600">WATER</text>
+    <text x="297" y="95" text-anchor="middle" fill="#FCA5A5" font-size="8">HEATER</text>
+    <text x="297" y="121" text-anchor="middle" fill="#94A3B8" font-size="7">120°F</text>
+    <rect x="390" y="68" width="50" height="44" rx="10" fill="rgba(139,92,246,0.07)" stroke="rgba(139,92,246,0.22)" stroke-width="1.5"/>
+    <text x="415" y="88" text-anchor="middle" fill="#A78BFA" font-size="12">🚿</text>
+    <text x="415" y="103" text-anchor="middle" fill="#94A3B8" font-size="7">Fixture</text>
+    <text x="240" y="62" text-anchor="middle" fill="#60A5FA" font-size="8">→ Water Flow →</text>
+  </svg>`;
+}
+
+function insuranceSVG() {
+  return `<svg viewBox="0 0 480 170" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;width:480px">
+    <polygon points="240,20 100,160 380,160" fill="rgba(16,185,129,0.04)" stroke="rgba(16,185,129,0.2)" stroke-width="1.5"/>
+    <rect x="200" y="6" width="80" height="42" rx="10" fill="rgba(59,130,246,0.12)" stroke="rgba(59,130,246,0.35)" stroke-width="1.5"/>
+    <text x="240" y="24" text-anchor="middle" fill="#60A5FA" font-size="12">🛡️</text>
+    <text x="240" y="37" text-anchor="middle" fill="#60A5FA" font-size="8" font-family="DM Sans,sans-serif">INSURER</text>
+    <rect x="60" y="130" width="80" height="38" rx="8" fill="rgba(245,158,11,0.08)" stroke="rgba(245,158,11,0.3)" stroke-width="1"/>
+    <text x="100" y="147" text-anchor="middle" fill="#FCD34D" font-size="12">👤</text>
+    <text x="100" y="160" text-anchor="middle" fill="#FCD34D" font-size="8">INSURED</text>
+    <rect x="340" y="130" width="80" height="38" rx="8" fill="rgba(139,92,246,0.08)" stroke="rgba(139,92,246,0.25)" stroke-width="1"/>
+    <text x="380" y="147" text-anchor="middle" fill="#A78BFA" font-size="12">📋</text>
+    <text x="380" y="160" text-anchor="middle" fill="#A78BFA" font-size="8">POLICY</text>
+    <text x="165" y="80" text-anchor="middle" fill="#F59E0B" font-size="8" transform="rotate(-28,165,80)">Premium →</text>
+    <text x="315" y="80" text-anchor="middle" fill="#34D399" font-size="8" transform="rotate(28,315,80)">← Coverage</text>
+    <text x="240" y="115" text-anchor="middle" fill="#F8FAFC" font-size="10" font-family="Syne,sans-serif" font-weight="700">Risk Transfer</text>
+    <text x="240" y="128" text-anchor="middle" fill="#94A3B8" font-size="8">The core principle of insurance</text>
+  </svg>`;
+}
+
+function realtySVG() {
+  return `<svg viewBox="0 0 480 170" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;width:480px">
+    <rect x="160" y="50" width="160" height="100" rx="4" fill="rgba(59,130,246,0.08)" stroke="rgba(59,130,246,0.25)" stroke-width="1.5"/>
+    <polygon points="200,50 240,15 280,50" fill="rgba(59,130,246,0.15)" stroke="rgba(59,130,246,0.35)" stroke-width="1.5"/>
+    <rect x="200" y="110" width="40" height="40" rx="4" fill="rgba(245,158,11,0.1)" stroke="rgba(245,158,11,0.3)" stroke-width="1"/>
+    <text x="220" y="128" text-anchor="middle" fill="#FCD34D" font-size="12">🚪</text>
+    <rect x="170" y="70" width="30" height="25" rx="3" fill="rgba(16,185,129,0.1)" stroke="rgba(16,185,129,0.3)" stroke-width="1"/>
+    <rect x="280" y="70" width="30" height="25" rx="3" fill="rgba(16,185,129,0.1)" stroke="rgba(16,185,129,0.3)" stroke-width="1"/>
+    <rect x="50" y="115" width="80" height="35" rx="8" fill="rgba(255,255,255,0.03)" stroke="var(--border)" stroke-width="1"/>
+    <text x="90" y="128" text-anchor="middle" fill="#60A5FA" font-size="8" font-weight="600">SELLER</text>
+    <text x="90" y="140" text-anchor="middle" fill="#94A3B8" font-size="7">Transfers title</text>
+    <rect x="350" y="115" width="80" height="35" rx="8" fill="rgba(255,255,255,0.03)" stroke="var(--border)" stroke-width="1"/>
+    <text x="390" y="128" text-anchor="middle" fill="#A78BFA" font-size="8" font-weight="600">BUYER</text>
+    <text x="390" y="140" text-anchor="middle" fill="#94A3B8" font-size="7">Receives title</text>
+    <line x1="130" y1="132" x2="160" y2="132" stroke="rgba(59,130,246,0.4)" stroke-width="1.5" stroke-dasharray="4,2"/>
+    <line x1="320" y1="132" x2="350" y2="132" stroke="rgba(139,92,246,0.4)" stroke-width="1.5" stroke-dasharray="4,2"/>
+    <text x="240" y="165" text-anchor="middle" fill="#94A3B8" font-size="8">Property transfers through deed at closing</text>
+  </svg>`;
+}
+
+function genericSVG(topic) {
+  return `<svg viewBox="0 0 480 160" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;width:480px">
+    <rect x="170" y="20" width="140" height="50" rx="12" fill="rgba(59,130,246,0.1)" stroke="rgba(59,130,246,0.3)" stroke-width="1.5"/>
+    <text x="240" y="44" text-anchor="middle" fill="#60A5FA" font-size="11" font-family="Syne,sans-serif" font-weight="700">${topic.substring(0,20)}</text>
+    <text x="240" y="58" text-anchor="middle" fill="#94A3B8" font-size="8">Core Concept</text>
+    <line x1="200" y1="70" x2="120" y2="115" stroke="rgba(59,130,246,0.25)" stroke-width="1.5"/>
+    <line x1="240" y1="70" x2="240" y2="115" stroke="rgba(59,130,246,0.25)" stroke-width="1.5"/>
+    <line x1="280" y1="70" x2="360" y2="115" stroke="rgba(59,130,246,0.25)" stroke-width="1.5"/>
+    <rect x="70" y="115" width="100" height="32" rx="8" fill="rgba(16,185,129,0.07)" stroke="rgba(16,185,129,0.2)" stroke-width="1"/>
+    <text x="120" y="134" text-anchor="middle" fill="#34D399" font-size="8">Definition</text>
+    <rect x="190" y="115" width="100" height="32" rx="8" fill="rgba(245,158,11,0.07)" stroke="rgba(245,158,11,0.2)" stroke-width="1"/>
+    <text x="240" y="134" text-anchor="middle" fill="#FCD34D" font-size="8">Application</text>
+    <rect x="310" y="115" width="100" height="32" rx="8" fill="rgba(139,92,246,0.07)" stroke="rgba(139,92,246,0.2)" stroke-width="1"/>
+    <text x="360" y="134" text-anchor="middle" fill="#A78BFA" font-size="8">Regulations</text>
+  </svg>`;
+}
+
+// ============================================================
+// REVEAL CARDS
+// ============================================================
+function renderRevealCards(cards) {
+  const grid = document.getElementById('revealGrid');
+  grid.innerHTML = '';
+  cards.forEach(card => {
+    const el = document.createElement('div');
+    el.className = 'reveal-card';
+    el.innerHTML = `<div class="rc-icon">${card.icon||'📌'}</div><div class="rc-title">${card.title}</div><div class="rc-body">${card.body}</div><div class="rc-hint">Click to reveal</div>`;
+    el.addEventListener('click', () => el.classList.toggle('open'));
+    grid.appendChild(el);
+  });
+}
+
+// ============================================================
+// FALLBACK LESSON
+// ============================================================
+function fallbackLesson(meta) {
+  const career = selectedCareer;
+  return {
+    tag: meta.tag, title: meta.lesson,
+    objective: `Understand the core principles of ${meta.lesson} as they apply to your ${career} licensing exam in ${selectedState}.`,
+    paragraphs: [
+      `<strong>${meta.lesson}</strong> is one of the most important foundational topics for your ${career} licensing exam. Understanding this concept well will help you answer questions confidently on exam day.`,
+      `In ${selectedState}, the ${career} licensing exam tests your knowledge of both <strong>practical application</strong> and <strong>code requirements</strong>. This lesson breaks down the core ideas in plain language so you can actually understand — not just memorize.`,
+      `As you work through the curriculum, you'll see how this topic connects to everything else you'll learn. It's the building block that makes the rest of the material make sense.`
+    ],
+    keyConcept: `${meta.lesson} is foundational to your ${career} trade. Understanding it means you can apply the concept in real work situations — exactly what the licensing exam tests.`,
+    analogy: `Think of it like learning the rules of the road before you drive. You need to understand why the rules exist, not just what they say. That understanding is what gets you through the exam and keeps you safe on the job.`,
+    visualTitle: `${meta.lesson} Overview`,
+    visualCaption: `This diagram shows the key components and relationships in ${meta.lesson}.`,
+    revealCards: [
+      { icon:'📌', title:'Definition', body:`The core meaning of ${meta.lesson} in your trade.` },
+      { icon:'⚙️', title:'Application', body:'How this concept is used in real work situations.' },
+      { icon:'📋', title:'Code Reference', body:'Relevant code sections that may appear on the exam.' },
+      { icon:'⚠️', title:'Common Errors', body:'Mistakes test-takers commonly make on this topic.' },
+    ],
+    quizQuestions: [
+      { scenario:'', question:`What is the primary purpose of understanding ${meta.lesson}?`, options:['To pass the exam and work safely','Only for advanced work','It is rarely used','Only theoretical knowledge'], correct:0, explanation:`Understanding ${meta.lesson} is essential for both passing your exam and applying concepts safely on the job.` },
+      { scenario:'', question:`When would a licensed ${career} professional most need this knowledge?`, options:['Never — it is theoretical','Every relevant job task','Only on large projects','Only during inspections'], correct:1, explanation:'This knowledge applies to everyday trade work, not just exams or special circumstances.' },
+      { scenario:`A client calls reporting a problem related to ${meta.lesson}.`, question:'What is the correct first step?', options:['Assess the situation and identify the cause','Replace all components immediately','Call another professional','Ignore it'], correct:0, explanation:'Proper diagnosis before action is a core professional standard in all trades.' },
+      { scenario:'', question:`Which body primarily governs standards for ${meta.lesson}?`, options:['Applicable national/state code authority','No regulations exist','Only local municipalities','The manufacturer only'], correct:0, explanation:'Licensing exams test knowledge of applicable codes and standards governing trade work.' },
+      { scenario:'', question:`On your exam, questions about ${meta.lesson} will most likely test:`, options:['Exact code section numbers','Applying concepts to real scenarios','Listing every component by memory','Complex math only'], correct:1, explanation:'Modern licensing exams focus on concept application and scenario-based reasoning.' },
+    ]
+  };
+}
+
+// ============================================================
+// QUIZ
+// ============================================================
+function setupQuiz() {
+  currentQ = 0;
+  answers = [];
+  selectedAnswer = null;
+  quizAnswered = false;
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = quizQuestions[currentQ];
+  const total = quizQuestions.length;
+
+  document.getElementById('quizQLabel').textContent = `Question ${currentQ + 1} of ${total}`;
+  document.getElementById('quizProgFill').style.width = `${(currentQ / total) * 100}%`;
+
+  const scenario = document.getElementById('qScenario');
+  if (q.scenario && q.scenario.trim()) { scenario.style.display = 'block'; scenario.textContent = q.scenario; }
+  else { scenario.style.display = 'none'; }
+
+  document.getElementById('qText').textContent = q.question;
+  document.getElementById('qExp').className = 'quiz-exp';
+  document.getElementById('qExp').innerHTML = '';
+
+  const optEl = document.getElementById('qOptions');
+  optEl.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('div');
+    btn.className = 'quiz-opt';
+    btn.dataset.idx = i;
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span>${opt}`;
+    btn.addEventListener('click', () => pickAnswer(i));
+    optEl.appendChild(btn);
+  });
+
+  selectedAnswer = null;
+  quizAnswered = false;
+  document.getElementById('btnSubmit').disabled = true;
+  document.getElementById('btnSubmit').style.display = 'inline-block';
+  document.getElementById('btnNextQ').className = 'btn-next-q';
+}
+
+function pickAnswer(idx) {
+  if (quizAnswered) return;
+  selectedAnswer = idx;
+  document.querySelectorAll('.quiz-opt').forEach((b, i) => b.classList.toggle('selected', i === idx));
+  document.getElementById('btnSubmit').disabled = false;
+}
+
+function submitAnswer() {
+  if (selectedAnswer === null || quizAnswered) return;
+  quizAnswered = true;
+  const q = quizQuestions[currentQ];
+  const correct = selectedAnswer === q.correct;
+  answers.push({ correct });
+
+  document.querySelectorAll('.quiz-opt').forEach((b, i) => {
+    b.classList.add('disabled');
+    if (i === q.correct) b.classList.add('correct');
+    else if (i === selectedAnswer && !correct) b.classList.add('wrong');
+  });
+
+  const exp = document.getElementById('qExp');
+  exp.innerHTML = `<strong>${correct ? '✓ Correct!' : `✗ The correct answer is ${['A','B','C','D'][q.correct]}.`}</strong> ${q.explanation}`;
+  exp.className = 'quiz-exp show';
+
+  document.getElementById('btnSubmit').style.display = 'none';
+  const nextBtn = document.getElementById('btnNextQ');
+  nextBtn.className = 'btn-next-q show';
+  nextBtn.textContent = currentQ < quizQuestions.length - 1 ? 'Next Question →' : 'See My Score →';
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= quizQuestions.length) showResults();
+  else renderQuestion();
+}
+
+// ============================================================
+// RESULTS
+// ============================================================
+function showResults() {
+  const total = answers.length;
+  const correct = answers.filter(a => a.correct).length;
+  const wrong = total - correct;
+  const score = Math.round((correct / total) * 100);
+  const passed = score >= 80;
+
+  const circumference = 314;
+  const offset = circumference - (score / 100) * circumference;
+  const ring = document.getElementById('ringFg');
+  ring.style.stroke = passed ? '#10B981' : '#EF4444';
+  setTimeout(() => { ring.style.strokeDashoffset = offset; }, 300);
+
+  document.getElementById('scoreNumOverlay').textContent = score + '%';
+  document.getElementById('scoreNumOverlay').style.color = passed ? '#10B981' : '#EF4444';
+
+  const badge = document.getElementById('passBadge');
+  badge.className = `pass-badge ${passed ? 'pass' : 'fail'}`;
+  badge.textContent = passed ? '✓ Passed — 80%+ Score' : '✗ Below 80% — Keep Studying';
+
+  document.getElementById('resultsTitle').textContent = passed ? `Nice work! You scored ${score}%.` : `You scored ${score}% — close!`;
+  document.getElementById('resultsSub').textContent = passed
+    ? `You passed the ${lessonData?.title || 'lesson'} quiz. In the full platform, this unlocks your next lesson automatically.`
+    : `You need 80% to progress. In the full app, you'd review the lesson and retry — unlimited times, with fresh questions each time.`;
+
+  document.getElementById('rCorrect').textContent = correct;
+  document.getElementById('rWrong').textContent = wrong;
+  document.getElementById('rScore').textContent = score + '%';
+
+  goTo(4);
+}
+
+function retryQuiz() {
+  goTo(3);
+  setupQuiz();
+}
+
+// ============================================================
+// DASHBOARD PREVIEW SETUP
+// ============================================================
+function setupDashPreview() {
+  const MODULE_NAMES = {
+    Electrician: ['Electrical Fundamentals', 'Circuits & Wiring', 'The National Electrical Code'],
+    HVAC: ['HVAC Fundamentals', 'Refrigerants & EPA 608', 'Electrical for HVAC'],
+    Plumbing: ['Plumbing Fundamentals', 'Fixtures & Appliances', 'Codes & Standards'],
+    'Real Estate': ['Property Ownership & Rights', 'Contracts & Agency', 'Financing'],
+    Insurance: ['Insurance Fundamentals', 'Life Insurance', 'Health Insurance'],
+  };
+  const mods = MODULE_NAMES[selectedCareer] || ['Module 1', 'Module 2', 'Module 3'];
+  document.getElementById('dpMod1').textContent = `Module 1: ${mods[0]}`;
+  document.getElementById('dpMod2').textContent = `Module 2: ${mods[1]} 🔒`;
+  document.getElementById('dpMod3').textContent = `Module 3: ${mods[2]} 🔒`;
+  document.getElementById('ctaTitle').textContent = `Get Full Access — ${selectedCareer} Licensing`;
+  document.getElementById('ctaSub').innerHTML = `Everything you just experienced, plus the full 5–6 module curriculum, AI tutor, exam simulation, and weak-spot tracking — all built for <strong>${selectedState}</strong>.`;
+  document.getElementById('ctaState').textContent = selectedState;
+}
+
+// ============================================================
+// CTA PLAN SELECTOR
+// ============================================================
+function selectCTAPlan(plan) {
+  ctaPlan = plan;
+  document.getElementById('ctaPlanM').className = `cta-plan${plan==='monthly'?' best':''}`;
+  document.getElementById('ctaPlanA').className = `cta-plan${plan==='annual'?' best':''}`;
+  const link = document.getElementById('ctaSignupBtn');
+  link.href = plan === 'annual' ? 'signup.html?plan=annual' : 'signup.html';
+}
+
+// ============================================================
+// RESTART
+// ============================================================
+function restart() {
+  selectedCareer = null;
+  selectedState = '';
+  lessonData = null;
+  quizQuestions = [];
+  currentQ = 0;
+  answers = [];
+  document.querySelectorAll('.career-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('stateSelect').value = '';
+  document.getElementById('btnStartDemo').disabled = true;
+  goTo(1);
+}
+
+// ============================================================
+// HOOK: when navigating to quiz or dashboard, set them up
+// ============================================================
+const _origGoTo = goTo;
+window.goTo = function(step) {
+  if (step === 3) setupQuiz();
+  if (step === 5) setupDashPreview();
+  _origGoTo(step);
+};
+</script>
+</body>
+</html>
